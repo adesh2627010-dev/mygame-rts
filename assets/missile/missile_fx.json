@@ -1,0 +1,77 @@
+{
+  "_readme": "Jet missile config. Server isse start par padhta hai (gameplay), client ko 'hello' message mein poori file milti hai (sprites/render/sounds). Badalne ke baad SERVER RESTART karo + browser refresh.",
+
+  "set": "top",
+
+  "gameplay": {
+    "enabled": true,
+    "replaceGuns": true,
+    "launchRange": 620,
+    "launchCone": 0.55,
+    "cooldown": 0.7,
+    "salvo": 2,
+    "perPass": 3,
+    "pylonOffset": 11,
+    "noseOffset": 26,
+    "speedStart": 320,
+    "speedMax": 760,
+    "accel": 520,
+    "turnRate": 3.4,
+    "terminalBoost": 1.2,
+    "terminalDist": 260,
+    "lead": true,
+    "maxLeadTime": 1.2,
+    "life": 3.4,
+    "orphanLife": 0.8,
+    "armTime": 0.1,
+    "retargetRadius": 420,
+    "hitRadius": 14,
+    "damage": 30,
+    "blastRadius": 70,
+    "splashDamage": 20,
+    "maxActive": 120
+  },
+
+  "sprites": {
+    "dirs": 72,
+    "degPerDir": 5,
+    "flameFrames": 4,
+    "missile": { "sheet": "missile/missile_sheet.png", "cols": 12, "frameSize": 160, "pivot": [80, 80], "index": "flame*72+dir" },
+    "flash":   { "sheet": "missile/flash_sheet.png", "frames": 6, "cols": 6, "frameSize": 96, "pivot": [48, 48] },
+    "smoke":   { "sheet": "missile/smoke_sheet.png", "frames": 6, "cols": 6, "frameSize": 64, "pivot": [32, 32] },
+    "launch":  { "sheet": "missile/launch_sheet.png", "frames": 18, "cols": 6, "frameSize": 128, "pivot": [64, 94] },
+    "explosion": { "sheet": "missile/explosion_sheet.png", "frames": 28, "cols": 7, "frameSize": 192, "pivot": [96, 134] },
+    "iso": {
+      "missile": "missile/iso/missile_sheet.png",
+      "flash": "missile/iso/flash_sheet.png",
+      "smoke": "missile/iso/smoke_sheet.png",
+      "launch": "missile/iso/launch_sheet.png",
+      "explosion": "missile/iso/explosion_sheet.png"
+    }
+  },
+
+  "render": {
+    "missileScale": 0.62,
+    "flameFps": 20,
+    "tailOffset": 24,
+    "noseOffset": 26,
+    "flashScale": 0.65,
+    "flashFps": 22,
+    "smokeScale": 0.6,
+    "smokeEvery": 0.035,
+    "smokeLife": 0.75,
+    "maxSmoke": 400,
+    "launchFx": true,
+    "launchScale": 0.5,
+    "launchFps": 18,
+    "explosionScale": 0.8,
+    "explosionFps": 20,
+    "shadowAlpha": 0.28,
+    "liftPx": 50
+  },
+
+  "sounds": {
+    "fire": { "file": "missile/missile_launch.mp3", "volume": 0.9 },
+    "hit":  { "file": "missile/missile_hit.mp3", "volume": 1.0 }
+  }
+}

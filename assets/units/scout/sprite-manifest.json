@@ -1,0 +1,52 @@
+{
+  "model": "Original Scout Tank",
+  "assetType": "original 2D isometric RTS sprite atlas",
+  "body": {
+    "file": "body-72.png",
+    "count": 72,
+    "columns": 12,
+    "rows": 6,
+    "cellWidth": 341,
+    "cellHeight": 341,
+    "atlasWidth": 4092,
+    "atlasHeight": 2046,
+    "directionStepDegrees": 5,
+    "frame0": "forward_reference_uncalibrated",
+    "frameOrder": "row_major_clockwise_as_generated",
+    "turret": "included_in_body_frames; independently aiming turret not yet separated"
+  },
+  "panels": {
+    "layout": "6 columns x 3 rows",
+    "framesPerPanel": 18,
+    "files": [
+      {
+        "file": "body-part-a-18.png",
+        "firstFrame": 0,
+        "lastFrame": 17
+      },
+      {
+        "file": "body-part-b-18.png",
+        "firstFrame": 18,
+        "lastFrame": 35
+      },
+      {
+        "file": "body-part-c-18.png",
+        "firstFrame": 36,
+        "lastFrame": 53
+      },
+      {
+        "file": "body-part-d-18.png",
+        "firstFrame": 54,
+        "lastFrame": 71
+      }
+    ]
+  },
+  "background": "transparent",
+  "notes": [
+    "This is an original scout tank design, not a BTR-70 model copy.",
+    "The 72-frame visual order is arranged clockwise; calibrate frame 0 to world North/South in the game before integration.",
+    "The turret is part of each body frame and is not an independently rotating turret atlas.",
+    "No separate ground-shadow asset is included in this pack.",
+    "The 4092x2046 PNG is an upscaled atlas with exact 341x341 cells; this is not native 4K source detail."
+  ]
+}

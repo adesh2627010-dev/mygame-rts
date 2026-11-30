@@ -1,0 +1,80 @@
+MYGAME - FIXES AND VERIFICATION
+
+1) Scout sprite loading
+   - Replaced obsolete directions.png / turret-a.png / turret-b.png / turret-c.png requests.
+   - Loads the bundled 12x6 Scout atlas at assets/units/scout/body-72.png.
+   - Uses the atlas's actual 341x341 frame cells; the turret is already part of each frame.
+
+2) Helicopter and sound system
+   - Helicopter-family units (BO105A, Mi-24 and P188) use a continuous rotor loop.
+   - Rotor volume follows the nearest airborne helicopter's distance to the camera, with support for nearby hidden helicopters when fog mode is enabled.
+   - Added a persisted Sound on/off control alongside the existing Music control.
+   - Removed nonexistent movement-audio paths and stale fallback paths that generated failed asset requests.
+   - Tree-fall sound now uses the tree sound included in the package.
+   - Sound effect filename mappings point to bundled files.
+   - The supplied project has no continuous tank-engine recording, so the broken fake tank movement loop was removed. Tank firing SFX remains enabled.
+
+3) Helicopter audio follow-up fix (2026-11-28)
+   - Fixed a browser audio-unlock edge case: the rotor and jet loop elements are now started silently during the first user interaction.
+   - The loops stay active at zero volume until a matching aircraft is nearby, then their volume rises based on proximity. This avoids pausing the rotor before a helicopter is produced and later trying to restart it outside the browser's user-gesture audio permission.
+   - Sound on/off starts or stops the movement loops correctly.
+   - Added propeller_aircraft.mp3 as a fallback if prop.mp3 cannot load.
+   - Playback failures now produce a console warning instead of being silently swallowed.
+
+4) Help text
+   - Corrected neutral-base spawn interval and maximum counts to match the server configuration.
+   - Removed the inaccurate claim that Mi-24 is exactly twice the BO105A's size.
+
+VERIFICATION PERFORMED IN THIS RUN
+   - Node syntax check passed for server.js and the client inline JavaScript.
+   - All 10 bundled JSON files parsed successfully.
+   - All 283 bundled PNG/JPG/WebP image files passed image decoding checks.
+   - All 12 bundled MP3 files passed audio probing/decoding checks.
+   - All 305 files under assets/ returned HTTP 200 from the local game server.
+   - The game page returned HTTP 200 and the local server started successfully.
+   - Multiplayer WebSocket smoke test with three clients passed: hello/state delivery, Scout/Tank/APC production, Scout movement, chat broadcast, and rejection of helicopter production from a Home Base.
+   - Focused movement-audio test passed: first interaction silently starts the rotor loop, a nearby airborne helicopter raises rotor volume, and Sound off pauses the loop.
+   - npm ci --ignore-scripts --offline --dry-run completed successfully.
+
+LIMITATION
+   - The managed Chromium browser in this environment blocks both localhost and file navigation (ERR_BLOCKED_BY_ADMINISTRATOR). Therefore a full visual browser play-through and audible speaker playback could not be independently verified here. The audio asset files and the rotor playback/volume control logic were tested separately. Launch the game in a normal desktop browser and click once inside the game to enable browser audio.
+
+
+==========================================================================
+BOT (AI COMMANDER) + BUG FIXES  - 2026-11-29
+==========================================================================
+
+NEW: bot.js  (server-side AI player, server.js ke saath chalta hai)
+  - Bot ek asli player hai: insaan jaise hi commands (train / upgrade / move / attack / capture) bhejta hai.
+    Same cost, same group limit, same capture rules. Fog ON ho to sirf wahi enemy dekhta hai jo uski vision me ho.
+  - Levels: easy | normal | hard | pro
+  - PRO bot: economy upgrades, APC se neutral bases capture karke expand (12+ bases tak), Tank + Mi-24 + P-188 +
+    F-16/Stealth jets, apne bases ki defense (threat ke hisaab se squad), staging point par army ikattha karke
+    wave attack, focus-fire (kamzor/damaged enemy pehle), retreat + regroup jab army 35% se kam bache,
+    reinforcement waves, aur stuck attack hone par target badalna.
+
+  Server start karne par default me 1 PRO bot aata hai. Bot haar jaye to 20 sec baad naya bot aa jata hai.
+  Settings (environment variables):
+     BOTS=0            -> bot band          BOTS=3           -> 3 bots
+     BOT_LEVEL=hard    -> easy|normal|hard|pro (default pro)
+     BOT_RESPAWN=0     -> bot mar jaye to wapas na aaye
+  Windows (cmd) example:   set BOTS=2 && set BOT_LEVEL=hard && node server.js
+  Game ke andar chat me:   /bot add pro     /bot add easy     /bot clear
+  Difficulty numbers badalne ho to bot.js ke upar LEVELS table dekho (cap = max army, wave = attack se pehle army size, etc.)
+
+BUGS FIXED in server.js
+  1) PRODUCTION QUEUE DEADLOCK: agar group slots full ho (jaise 5 groups) aur queue me aisa unit aa jaye jiska naya group
+     nahi ban sakta (scout/jet/heli), to wo unit kabhi spawn nahi hota tha aur us base ki poori queue hamesha ke liye
+     atak jati thi. Ab queue se hata ke resources refund ho jate hain aur player ko note milta hai.
+  2) 'train' command ko galat/unknown unitType milne par server ke andar chhupa hua error aata tha
+     (Cannot read properties of undefined). Ab validate hota hai.
+  3) Command handling ek function (handleCommand) me nikali gayi, taaki insaan aur bot dono EXACT same rules use karein.
+     Debug ke liye: set DEBUG_ERRORS=1 to chhupe hue (swallowed) errors console me dikhte hain.
+
+TESTS (headless simulation, 18000+ ticks each)
+  - Pro bot vs passive player: 12 min, bot ne 12 bases tak expand kiya aur player ko khatam kiya.
+  - Pro / Hard / Normal / Easy bots ek saath 14 min: koi crash, NaN, ya stall nahi.
+  - 6 bots x 10 min: 0 bot errors, max step ~50ms (budget 33ms average ke andar, 3 spikes / 18000 ticks).
+  - Defense: 3 min warm-up ke baad 40-80 tank rush ko bot ne roka (fog ON me bhi).
+  - Real server + WebSocket client: /bot commands, invalid/garbage packets fuzz -> server alive, koi NaN nahi.
+LIMITATION: browser me visual play-through yahan verify nahi ho saka. Client (index.html) me koi change nahi kiya.

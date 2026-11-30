@@ -1,0 +1,14 @@
+{
+  "name": "rts-scout-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RTS game server with WebSocket support",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "tunnel": "cloudflared tunnel --url http://localhost:3000"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

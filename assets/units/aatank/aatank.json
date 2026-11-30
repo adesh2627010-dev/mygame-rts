@@ -1,0 +1,87 @@
+{
+ "_readme": "Anti-Air Tank sprite pack (anti_air_tank.glb se render). 144 frames, 2.5 deg step, frame 0 = South (world heading 90deg), clockwise. Camera = 2:1 iso (elevation 30deg), pxPerUnit px = 1 model unit. Hull, turret aur radar ALAG atlas hain: hull server heading se, turret turret heading (u.ta) se, radar turret ke upar apni mast axis par lagatar ghoomta hai (spinDegPerSec). mount.* = (fwd, side, h) render-px offsets; client inhe heading ke cos/sin + iso elevation se project karta hai.",
+ "frames": 144,
+ "stepDeg": 2.5,
+ "drawScale": 0.5,
+ "pxPerUnit": 72.0,
+ "elevationDeg": 30,
+ "hull": {
+  "file": "hull-144.png",
+  "columns": 12,
+  "cellW": 156,
+  "cellH": 99,
+  "anchor": [
+   78,
+   69
+  ]
+ },
+ "turret": {
+  "file": "turret-144.png",
+  "columns": 12,
+  "cellW": 130,
+  "cellH": 97,
+  "pivot": [
+   65,
+   70
+  ]
+ },
+ "radar": {
+  "file": "radar-144.png",
+  "columns": 12,
+  "cellW": 42,
+  "cellH": 33,
+  "pivot": [
+   21,
+   29
+  ],
+  "spinDegPerSec": 150
+ },
+ "mount": {
+  "turret": {
+   "fwd": 9.47,
+   "side": 0,
+   "h": 33.1
+  },
+  "radar": {
+   "fwd": -40.93,
+   "side": 0,
+   "h": 23.04
+  },
+  "muzzle": {
+   "fwd": 58.64,
+   "side": 19.44,
+   "h": 26.86
+  }
+ },
+ "roofMark": [
+  0,
+  -23
+ ],
+ "shadow": {
+  "rx": 34,
+  "ry": 18,
+  "alpha": 0.28
+ },
+ "recoil": {
+  "px": 2.2,
+  "ms": 70
+ },
+ "gameplay": {
+  "_note": "Server restart ke baad lagta hai. burstSeconds = itni der lagatar fire, phir reloadSeconds reload. range/vision world px (1 tile = 40px). damage = har goli ka damage.",
+  "range": 560,
+  "vision": 950,
+  "damage": 2.5,
+  "fireInterval": 0.09,
+  "burstSeconds": 10,
+  "reloadSeconds": 2,
+  "shellSpeed": 1100,
+  "leadTarget": true,
+  "spread": 0.012,
+  "turretTurn": 5.2,
+  "turretReturnTurn": 1.7,
+  "turretReturnDelay": 2.5,
+  "fireTolerance": 0.05,
+  "muzzleDist": 34,
+  "barrelSep": 10
+ }
+}

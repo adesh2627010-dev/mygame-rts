@@ -1,0 +1,96 @@
+{
+ "_readme": "Tank FX config. Server restart ke baad client 'hello' me poori file le leta hai. Sirf ground TANK par lagta hai (types). Sheets: shot_fx.png (4 variants x 30 frames x 67px) + shot_shadow.png, shell_fire.png (72 dir x 48px), scrap.png (20 piles 200x100).",
+ "enabled": true,
+ "types": [
+  "tank"
+ ],
+ "_types": "Jin unit types par ye effects lagein. Abhi sirf ground tank. Scout/APC ko jodna ho to naam yahan add karo.",
+ "shellSpeed": 700,
+ "sprites": {
+  "shot": {
+   "sheet": "tank/shot_fx.png",
+   "variants": 4,
+   "frames": 30,
+   "frameSize": 67,
+   "pivot": [
+    33,
+    42
+   ]
+  },
+  "shadow": {
+   "sheet": "tank/shot_shadow.png",
+   "cellW": 63,
+   "cellH": 35,
+   "pivot": [
+    31,
+    17
+   ]
+  },
+  "shell": {
+   "sheet": "tank/shell_fire.png",
+   "dirs": 72,
+   "frameSize": 48,
+   "pivot": [
+    24,
+    24
+   ],
+   "_source": "SpriteCook asset 36356c0f-30f0-460f-ac98-04823d7f090a (flaming tank shell, facing east). Sheet tools/build_shell_sheet.py se bani hai: python3 tools/build_shell_sheet.py <png> assets/tank/shell_fire.png"
+  },
+  "scrap": {
+   "sheet": "tank/scrap.png",
+   "variants": 20,
+   "cellW": 200,
+   "cellH": 100,
+   "pivot": [
+    100,
+    56
+   ]
+  }
+ },
+ "render": {
+  "muzzleShadow": true,
+  "_muzzle": "Muzzle: pehle flash (muzzleFlashFrames frames, sirf nok par, chhota), phir smoke (baaki frames) jo muzzleDrift px aage + muzzleRise px upar jata hai aur fade hota hai.",
+  "hitScale": 1.0,
+  "hitFps": 28,
+  "hitShadow": true,
+  "deathScale": 1.7,
+  "deathFps": 22,
+  "deathExtra": 2,
+  "deathExtraScale": 1.15,
+  "deathSpread": 14,
+  "deathStagger": 0.11,
+  "_death": "Death = 1 bada + deathExtra chhote staggered blasts.",
+  "scrapDelay": 0.55,
+  "scrapFadeIn": 0.9,
+  "scrapScale": 0.5,
+  "scrapLife": 120,
+  "scrapFadeOut": 8,
+  "scrapFlip": true,
+  "_scrap": "Explosion ke scrapDelay sec baad scrap pile fade-in hoti hai, scrapLife sec rehti hai, phir scrapFadeOut sec me gayab.",
+  "shellScale": 0.8,
+  "shellLift": 12,
+  "shellTrail": 3,
+  "shellTrailStep": 0.01,
+  "shellShadow": 0.25,
+  "shadowAlpha": 1,
+  "maxFx": 120,
+  "maxWrecks": 60,
+  "muzzleFlashFrames": 7,
+  "muzzleFlashFps": 42,
+  "muzzleFlashScale": 0.4,
+  "muzzleSmokeFps": 17,
+  "muzzleSmokeScale": 0.5,
+  "muzzleSmokeAlpha": 0.85,
+  "muzzleDrift": 18,
+  "muzzleRise": 9,
+  "muzzleAhead": 3,
+  "muzzleFadeFrames": 9
+ },
+ "sounds": {
+  "fire": {
+   "file": "tank/tank_fire.mp3",
+   "volume": 0.85,
+   "cooldownMs": 40
+  }
+ }
+}
