@@ -346,12 +346,14 @@ const BASE_SPAWN = { every: 5, maxHeli: 30, maxHome:40 , maxAir: 20, awayFromPla
 // Saari distances pixels (world px) mein, Air Base ke origin (b.x, b.y) se offset.
 // Runway/hold position art ke hisaab se adjust karni ho to client mein J key dabao: runway (peeli line) aur hold circle (cyan) dikhta hai.
 const JET = {
-  runway: { sx: -5, sy: -55, ex: -345, ey: 120 }, // sx,sy = hangar ke paas start | ex,ey = runway ka aakhri sira
+  runway: { sx: 61, sy: 47, ex: -257, ey: -71 },   // sx,sy = takeoff roll ka start (runway pe) | ex,ey = runway ka aakhri sira (naya air base art)
   hold: { x: -40, y: 230 },                        // "base ke samne" circle ka centre
   holdRadius: 100 / 3, holdSpread: 10, holdSpeed: 170, holdTurnMul: 1.5, holdArrive: 60, orbitDir: -1,                   // medium circle: asli orbit radius ~ holdRadius + 55 (+0/30/60 formation spread). orbitDir: -1 = counter-clockwise, +1 = clockwise
   uturnDir: -1,                                    // takeoff ke baad U-turn ki disha (-1 = base ke samne wali taraf)
   // launch  (jet hangar ke ANDAR spawn hota hai, taxi karke runway start pe aata hai, phir takeoff run)
-  hangarInset: 95,                                 // spawn point = runway start se itna peeche (hangar ke andar)
+  hangarInset: 95,                                 // (spawn null ho tabhi) spawn point = runway start se itna peeche
+  spawn: { x: 102, y: -93 },                       // jet yahan (hangar ke darwaze/andar) spawn hota hai; null karo to purana 'runway ke peeche' spawn chalega
+  taxiTurn: 3.0, turnDist: 40,                     // spawn se runway start tak lane pe chalte waqt mudne ki speed (rad/s) aur runway pe ghoomna shuru karne ki doori
   taxiTime: 1.1, taxiSpeed: 70, taxiAccel: 120,    // hangar se bahar nikal ke runway pe dheere chalna
   takeoffAccel: 240, rotateSpeed: 300,             // is speed pe takeoff (rotate)
   liftoffMaxFrac: 0.8,                             // runway ke itne fraction tak har haal mein takeoff (runway khatam hone se pehle)
@@ -433,7 +435,8 @@ const MAP_TYPE = mapRoll < 6 ? 'basic' : 'heli';
 // ================= BASES =================
 const FOOT = {
   heli: { cx: 0.55, cy: 0.5, rx: 6.1, ry: 3.9, lane: { x: 1.0, y0: 1.9, w: 1.2 } },
-  home: { cx: 0, cy: 0.3, rx: 5.8, ry: 2.9 },
+  // Home Base (naya art): route = tank pad se ramp (bahar) tak ka khula raasta [x, y, aadha-chaudai] (tile, base origin se) -- footprint ke andar bhi yahi raasta chalne layak rehta hai
+  home: { cx: 0, cy: 0.2, rx: 6.6, ry: 3.6, route: [[0.35, -0.1, 1.25], [1.85, -0.1, 1.25], [3.3, -0.1, 1.25], [3.0, 2.2, 1.2], [4.3, 3.1, 1.2], [5.09, 3.67, 1.5], [5.56, 4.2, 1.5]] },
   // Air Base: 7-part assembled art ke plateau ke hisaab se (origin = hangar ke paas)
   air:  { cx: -0.5, cy: 0.5, rx: 6.5, ry: 3.2 }
 };
@@ -441,13 +444,16 @@ const FOOT = {
 const canProduceAt = (baseType, at) => baseType === at;
 // APC capture ke liye base ke "mooh" (entrance) ka point: base origin se offset (px). Art ke hisaab se adjust kar sakte ho.
 const BASE_MOUTH = {
-  home: { x: -185, y: 140 },
-  heli: { x: 40, y: 150 },   // heli base ke neeche wali lane/tunnel ka mooh
-  air:  { x: 125, y: 140 }   // air base ka chhota hatch (neeche-right)
+  home: { x: 204, y: 147 },   // ramp ke neeche ka mooh (naya art)
+  heli: { x: -30, y: 120 },  // heli base ke front gate ka mooh (naya art)
+  air:  { x: 107, y: 200 }   // air base ke neeche (cliff ke samne) ka point, naya art
 };
 const MOUTH_REACH = 45;      // APC mooh ke itne px ke andar aaye tabhi capture shuru
-const HOME_GATE = { x: -185, y: 140 };
-const HELI_HATCH = { x: 0, y: 0 };
+// Home Base: units "TANK SPAWN" pad se spawn hote hain (HOME_GATE = pad ka center, base origin se px), phir route se ramp ke raaste bahar aate hain
+const HOME_GATE = { x: 73, y: -4 };
+const HOME_PAD_SLOTS = [[0, 0], [-36, -10], [-36, 10], [36, 10], [36, -10], [-72, 0], [72, 0], [0, -22], [0, 22]]; // pad par ek ke baad ek spawn jagah (px)
+const HOME_EXIT_DIST = 110;   // spawn ke baad mooh se itna aage (neeche) tak chalte hain
+const HELI_HATCH = { x: 0, y: 0 }; // = bade (center) helipad ka center; base art ka origin wahi hai, yahin se heli spawn hota hai
 const HELI_FLIGHT_ALTITUDE = 1.8;
 const HELI_TAKEOFF_SECONDS = 1.45;
 const HELI_EXIT_DISTANCE = 145;
@@ -597,6 +603,7 @@ const TREES = {
         if (Math.hypot(x - mx, y - my) < 5) continue;                 // mooh ke paas khula
         if (y > my && Math.abs(x - mx) < 3) continue;                 // mooh ke neeche nikalne ka raasta
         if (f.lane && y > oy + f.lane.y0 - 0.5 && Math.abs(x - (ox + f.lane.x)) < f.lane.w + 2) continue; // heli lane
+        if (f.route && routeOpen(x, y, ox, oy, f)) continue;          // home base: tank exit route par ped nahi
         if (s.type === 'air' && dx < -4 && dy > -4 && dy < 5) continue; // air base runway
         // andar ki taraf thoda ghana, bahar ki taraf thoda patla
         const dens = TREES.cliffDensity * (d < (TREES.ringIn + TREES.ringOut) / 2 ? 1 : 0.7);
@@ -698,7 +705,21 @@ function packFalls(p, mb) {
 }
 
 // ================= CHALNE LAYAK JAGAH =================
+// f.route (polyline) ke paas ka hissa blocked footprint se bahar rakho => tanks pad se ramp tak nikal sakte hain
+function routeOpen(x, y, ox, oy, f) {
+  const R = f.route;
+  if (!R) return false;
+  for (let i = 0; i < R.length - 1; i++) {
+    const ax = ox + R[i][0], ay = oy + R[i][1], vx = R[i + 1][0] - R[i][0], vy = R[i + 1][1] - R[i][1];
+    const L2 = vx * vx + vy * vy || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / L2));
+    const w = R[i][2] + (R[i + 1][2] - R[i][2]) * t;
+    if (Math.hypot(x - (ax + vx * t), y - (ay + vy * t)) <= w) return true;
+  }
+  return false;
+}
 function inFoot(x, y, ox, oy, f) {
+  if (f.route && routeOpen(x, y, ox, oy, f)) return false;
   const dx = x - (ox + f.cx), dy = y - (oy + f.cy);
   if (Math.abs(dx) >= f.rx || Math.abs(dy) >= f.ry) return false;
   if ((dx / f.rx) ** 2 + (dy / f.ry) ** 2 >= 1) return false;
@@ -1356,8 +1377,21 @@ function jetAI(u, hash) {
 
   switch (u.jstate) {
     case JS.TAXI: {
-      u.a = u.ta = rwAng; u.z = 0;
+      u.z = 0;
       u.js = Math.min(J.taxiSpeed, u.js + J.taxiAccel * DT);
+      if (J.spawn) {
+        // hangar se runway start tak seedhi lane, phir runway ki disha mein dheere ghoom ke takeoff
+        const dx = u.rwx - u.x, dy = u.rwy - u.y, d = Math.hypot(dx, dy);
+        const want = d > J.turnDist ? Math.atan2(dy, dx) : rwAng;
+        const dA = angDiff(want, u.a), step = J.taxiTurn * DT;
+        u.a = u.ta = u.a + clamp(dA, -step, step);
+        u.vx = Math.cos(u.a) * u.js; u.vy = Math.sin(u.a) * u.js;
+        if ((d <= J.turnDist && Math.abs(angDiff(rwAng, u.a)) < 0.06) || u.jsT >= 9) {
+          u.a = u.ta = rwAng; setJState(u, JS.TAKEOFF);
+        }
+        break;
+      }
+      u.a = u.ta = rwAng;
       u.vx = rc * u.js; u.vy = rs * u.js;
       if (u.jsT >= J.taxiTime) setJState(u, JS.TAKEOFF);
       break;
@@ -1478,12 +1512,13 @@ function spawnUnit(p, type, fromBaseId) {
   if (T.jet) {
     // hangar ke paas runway start; runway pe koi aur jet ground pe ho to ruko
     const px = b.x + JET.runway.sx, py = b.y + JET.runway.sy;          // runway start (hangar ka gate)
-    const hx0 = px - Math.cos(JET.runwayAng) * JET.hangarInset, hy0 = py - Math.sin(JET.runwayAng) * JET.hangarInset; // hangar ke andar
+    const hx0 = JET.spawn ? b.x + JET.spawn.x : px - Math.cos(JET.runwayAng) * JET.hangarInset; // hangar ke andar
+    const hy0 = JET.spawn ? b.y + JET.spawn.y : py - Math.sin(JET.runwayAng) * JET.hangarInset;
     for (const id in units) {
       const o = units[id];
       if (o.jet && o.jstate >= JS.TAXI && o.jstate <= JS.TAKEOFF && Math.hypot(o.x - hx0, o.y - hy0) < JET.spawnGap) return false;
     }
-    const u = newUnit(p, type, hx0, hy0, JET.runwayAng);
+    const u = newUnit(p, type, hx0, hy0, JET.spawn ? Math.atan2(py - hy0, px - hx0) : JET.runwayAng);
     if (!u) return false;
     Object.assign(u, {
       jet: true, js: 0, w: 0, z: 0, turned: 0, jb: b.id, rwx: px, rwy: py,
@@ -1509,12 +1544,11 @@ function spawnUnit(p, type, fromBaseId) {
     return true;
   }
 
+  // Home Base: tank/scout/APC pad par spawn hote hain aur pathfinding se route ke raaste ramp se bahar nikalte hain
   const gx = b.x + HOME_GATE.x, gy = b.y + HOME_GATE.y;
-  const spacing = T.r * 2 + 10;
-
-  for (let k = 0; k < 18; k++) {
-    const x = gx + (k % 3 - 1) * 8;
-    const y = gy + k * spacing;
+  const mouth = BASE_MOUTH.home;
+  for (let k = 0; k < HOME_PAD_SLOTS.length; k++) {
+    const x = gx + HOME_PAD_SLOTS[k][0], y = gy + HOME_PAD_SLOTS[k][1];
     if (!freeAt(x, y, T.r)) continue;
 
     let busy = false;
@@ -1529,8 +1563,8 @@ function spawnUnit(p, type, fromBaseId) {
 
     const u = newUnit(p, type, x, y, Math.PI / 2);
     if (!u) return false;
-    u.tx = x + (k % 3 - 1) * 22;
-    u.ty = y + 78;
+    u.tx = b.x + mouth.x + (k % 3 - 1) * 22;
+    u.ty = b.y + mouth.y + HOME_EXIT_DIST;
     u.move = true;
     u.spawnExit = true;
     return true;
