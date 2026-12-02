@@ -1,0 +1,142 @@
+{
+ "_info": "APC (Ural 6x6) sprite pack: apc.glb se render. 144 frames, 2.5 deg step, frame 0 = nose South, clockwise, 2:1 iso (elevation 30). JSON badalne ke baad browser refresh + server restart.",
+ "frames": 144,
+ "elevationDeg": 30,
+ "drawScale": 0.3333,
+ "wheelRadiusPx": 13.2,
+ "body": {
+  "file": "apc_body-144.png",
+  "columns": 12,
+  "cellW": 188,
+  "cellH": 164,
+  "anchor": [
+   94,
+   116
+  ]
+ },
+ "occluder": {
+  "file": "apc_occ-144.png",
+  "columns": 12,
+  "cellW": 188,
+  "cellH": 164,
+  "anchor": [
+   94,
+   116
+  ]
+ },
+ "wheelAtlas": {
+  "file": "apc_wheels-144x16.png",
+  "cell": 40,
+  "spinPhases": 16,
+  "note": "columns 0-15 = left wheel spin, 16-31 = right wheel; row = yaw frame"
+ },
+ "wheels": [
+  {
+   "name": "front_left",
+   "fwd": 54.64,
+   "right": -20.85,
+   "up": 13.11,
+   "steer": true,
+   "side": "L"
+  },
+  {
+   "name": "front_right",
+   "fwd": 54.64,
+   "right": 20.88,
+   "up": 13.11,
+   "steer": true,
+   "side": "R"
+  },
+  {
+   "name": "mid_left",
+   "fwd": -25.54,
+   "right": -20.84,
+   "up": 13.11,
+   "steer": false,
+   "side": "L"
+  },
+  {
+   "name": "mid_right",
+   "fwd": -25.54,
+   "right": 20.85,
+   "up": 13.11,
+   "steer": false,
+   "side": "R"
+  },
+  {
+   "name": "rear_left",
+   "fwd": -53.84,
+   "right": -20.86,
+   "up": 13.11,
+   "steer": false,
+   "side": "L"
+  },
+  {
+   "name": "rear_right",
+   "fwd": -53.84,
+   "right": 20.85,
+   "up": 13.11,
+   "steer": false,
+   "side": "R"
+  }
+ ],
+ "shadow": {
+  "alpha": 0.3,
+  "length": 58,
+  "width": 26
+ },
+ "suspension": {
+  "travelPx": 5,
+  "pitchToPx": 1.0,
+  "rollToPx": 1.0
+ },
+ "roofMark": [
+  0,
+  -44
+ ],
+ "gameplay": {
+  "hp": 120,
+  "cost": 140,
+  "buildSeconds": 5,
+  "speed": 270,
+  "vision": 320,
+  "mass": 1.7,
+  "radius": 14,
+  "waypointRadius": 44
+ },
+ "physics": {
+  "gravity": 300,
+  "mu": 1.0,
+  "loadFront": 0.34,
+  "cgHeight": 11,
+  "enginePeakAccel": 175,
+  "enginePower": 18500,
+  "reverseSpeed": 85,
+  "brakeAccel": 300,
+  "dragCoef": 0.00042,
+  "rollRes": 0.012,
+  "maxSteer": 0.62,
+  "steerRate": 2.4,
+  "gripSteer": 0.8,
+  "steerVMin": 40,
+  "steerKp": 2.6,
+  "maxYawRate": 1.6,
+  "steerYawD": 0.2,
+  "turnGrip": 0.75,
+  "speedKp": 3.2,
+  "tyreB": 9.5,
+  "tyreC": 1.45,
+  "lowSpeed": 30,
+  "yawInertiaK": 0.3,
+  "substeps": 5,
+  "kturnErr": 2.1,
+  "kturnSpeed": 55,
+  "reverseMaxSec": 1.4,
+  "reverseDoneErr": 1.1,
+  "orbitSec": 3.2,
+  "pitchGain": 0.00035,
+  "rollGain": 0.0003,
+  "springHz": 1.7,
+  "springDamp": 0.32
+ }
+}

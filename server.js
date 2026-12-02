@@ -30,8 +30,9 @@ const TYPES = {
   // Stealth Jet (flying-wing bomber): jet flight AI + STEALTH system (neeche STEALTH config). Cloaked rehta hai jab tak: fire kare / hit ho / enemy detector paas aaye.
   // Glass cannon: hp kam, first-strike (ambush) damage zyada. sprite = assets/units/stealth/stealth-*.png (72 frames, 5 deg step)
   stealth: { at: 'air', label: 'Stealth Jet', sprite: 'stealth', fly: true, jet: true, stealth: true, spot: true, groupMax: 1, cost: 8, time: 0, hp: 150, speed: 8020, accel: 260, brake: 330, turn: 1.6, r: 24, mass: 2.6, dmg: 16, range: 380, cd: 0.14, vision: 560, detect: 150, spriteScale: 0.55, selectRadius: 75, visualLift: 50 },
-  // APC: turnFirst = jab tak truck ka mooh destination ki taraf (itne radian ke andar) na ho jaye, wo jagah par ghoomta hai, aage nahi badhta. 0 / hata do = purana behaviour.
-  apc:   { at: 'home', capture: true, captureOnly: true, groupable: false, cost: 140, time: 5, hp: 120, speed: 270, accel: 700, brake: 1000, turn: 3.8, grip: 7.5, r: 14, mass: 1.7, dmg: 0, range: 0, cd: 999, vision: 320, spriteScale: 0.55, turnFirst: 0.12 }
+  // APC (Ural 6x6): wheeled: true => 6 tyre wali real vehicle physics (neeche APC_PHYS, numbers assets/units/apc/apc.json se). wpRadius = path waypoint itne px paas aaye to agla waypoint
+  // (gaadi ka turning circle bada hai), stopDist = final target par itni door se dheemi hona shuru (brake distance). turnFirst ab sirf purane (non-wheeled) physics ke liye hai.
+  apc:   { at: 'home', capture: true, captureOnly: true, groupable: false, cost: 140, time: 5, hp: 120, speed: 270, accel: 700, brake: 1000, turn: 3.8, grip: 7.5, r: 14, mass: 1.7, dmg: 0, range: 0, cd: 999, vision: 320, wheeled: true, wpRadius: 44, stopDist: 200, turnFirst: 0.12 }
 };
 // ================= GROUND PHYSICS CONFIG =================
 // Ground units ab real vehicle model use karte hain: velocity world-vector hai (heading par snap nahi hoti).
@@ -99,6 +100,82 @@ for (const k in TYPES) TYPES[k].res = UNIT_COST[k] || { concrete: 0, steel: 0, a
     for (const k in map) if (Number.isFinite(g[k])) T[map[k]] = g[k];
     if (typeof g.leadTarget === 'boolean') T.lead = g.leadTarget;
   } catch (e) { console.warn('[aatank] assets/units/aatank/aatank.json nahi mili ya galat hai -> default AA settings use ho rahe hain (' + e.message + ')'); }
+})();
+// ================= WHEELED VEHICLE PHYSICS (APC = Ural 6x6 truck): assets/units/apc/apc.json =================
+// Pehle APC ek "point" ki tarah chalta tha (heading par velocity snap). Ab har gaadi ke 6 tyre alag simulate hote hain:
+//   - front axle steer hota hai (Ackermann: andar ka tyre zyada ghoomta hai), peeche ke do axle (bogie) fixed hain, sab 6 wheel drive hain (6x6)
+//   - har tyre ka apna slip angle -> lateral force (Pacejka "magic formula"), load (Fz) ke hisaab se grip; friction circle: brake/drive + side force milkar mu*Fz se zyada nahi
+//   - load transfer: brake par nose dive, accel par squat, mod par body roll (outer tyre par zyada load) => grip badalta hai
+//   - engine: constant-power curve (low speed par torque limit, high speed par power limit) + aero drag + rolling resistance + engine braking
+//   - steering rate-limited aur speed/grip ke hisaab se limited (tez speed par gaadi tez nahi mud sakti); turning radius wheelbase se aati hai (minimum ~ L / tan(maxSteer))
+//   - driver: heading error se yaw-rate nikalta hai, bahut peeche ka target ho to 3-point-turn (reverse + forward) karta hai
+// Saare numbers apc.json ke "physics" aur "gameplay" section se override hote hain (server restart ke baad). Units: world px, seconds.
+const APC_PHYS = {
+  gravity: 300,          // g (px/s^2): game-time ke hisaab se; mu*g = max brake/corner accel
+  mu: 1.0,               // tyre-road friction
+  loadFront: 0.34,       // static weight ka kitna hissa front axle par (baaki 2 rear axle barabar)
+  cgHeight: 11,          // centre of gravity ki unchai (px) - load transfer ke liye
+  enginePeakAccel: 175,  // low speed par max drive accel (px/s^2)
+  enginePower: 18500,    // accel * speed <= power  (constant power region)
+  reverseSpeed: 85,      // max reverse speed
+  brakeAccel: 300,       // max brake decel (tyre grip se bhi limit hota hai)
+  dragCoef: 0.00042,     // aero drag: a = dragCoef * v^2
+  rollRes: 0.012,        // rolling resistance coefficient
+  maxSteer: 0.62,        // front wheel max lock (rad ~ 35 deg)
+  steerRate: 2.4,        // steering wheel speed (rad/s)
+  gripSteer: 0.8,        // tez speed par steering limit: lateral accel <= gripSteer*mu*g
+  steerVMin: 40,         // feed-forward steering ke liye minimum speed
+  steerKp: 2.6,          // heading error -> wanted yaw rate (1/s)
+  maxYawRate: 1.6,       // driver ka wanted max yaw rate (rad/s)
+  steerYawD: 0.20,       // yaw-rate feedback (rad steer per rad/s)
+  turnGrip: 0.75,        // corner par speed limit: v*yawRate <= turnGrip*mu*g
+  speedKp: 3.2,          // speed controller gain (1/s)
+  tyreB: 9.5, tyreC: 1.45, // magic formula stiffness / shape
+  lowSpeed: 30,          // slip angle ke denominator mein (low speed regularisation)
+  yawInertiaK: 0.30,     // radius of gyration = yawInertiaK * gaadi ki lambai
+  substeps: 5,           // har server tick (1/30s) mein itne physics substep
+  kturnErr: 2.1,         // heading error (rad) isse zyada + khadi gaadi => reverse karke ghoomo
+  kturnSpeed: 55,        // itni speed se kam ho tabhi reverse shuru
+  reverseMaxSec: 1.4,    // ek reverse swing max kitni der
+  reverseDoneErr: 1.1,   // error itna kam ho jaye to reverse band
+  orbitSec: 3.2,        // itni der tak bada error rahe (waypoint ke gird ghoom raha) to reverse se tod do
+  pitchGain: 0.00035, rollGain: 0.00030, springHz: 1.7, springDamp: 0.32, // body pitch/roll (sirf visual, client ko jata hai)
+  drawScale: 0.3333,     // atlas px -> world px (sprite scale)
+  wheelRadiusPx: 13.2,   // atlas px (client wheel spin ke liye)
+  // wheels: [fwd, right, steered] atlas px, model origin se (client isi ko draw ke liye use karta hai)
+  wheels: [[54.6, 22.0, 1], [54.6, -22.0, 1], [-25.5, 22.0, 0], [-25.5, -22.0, 0], [-53.8, 22.0, 0], [-53.8, -22.0, 0]]
+};
+let APC_GEO = null;
+function apcBuildGeometry() {
+  const P = APC_PHYS, s = P.drawScale;
+  const ws = P.wheels.map((w) => ({ fwd: w[0] * s, right: w[1] * s, steer: !!w[2] }));
+  const front = ws.filter((w) => w.steer), rear = ws.filter((w) => !w.steer);
+  const xf = front.reduce((a, w) => a + w.fwd, 0) / Math.max(1, front.length);
+  const xr = rear.reduce((a, w) => a + w.fwd, 0) / Math.max(1, rear.length);
+  const cgx = P.loadFront * xf + (1 - P.loadFront) * xr;           // CG, model origin se (px)
+  const track = 2 * Math.max(...ws.map((w) => Math.abs(w.right)));
+  const length = Math.max(...ws.map((w) => w.fwd)) - Math.min(...ws.map((w) => w.fwd)) + 24;
+  const L = xf - xr;                                                 // wheelbase: front axle -> rear bogie centre
+  // har wheel: CG se position + static load fraction + kis axle group mein
+  const wheels = ws.map((w) => ({
+    x: w.fwd - cgx, y: w.right, steer: w.steer,
+    q: w.steer ? P.loadFront / (front.length || 1) : (1 - P.loadFront) / (rear.length || 1) // static load fraction (sum = 1)
+  }));
+  return { wheels, L: Math.max(10, L), track: Math.max(10, track), rg: P.yawInertiaK * length, nFw: Math.max(1, front.length), nRw: Math.max(1, rear.length), nSide: Math.max(1, Math.round(ws.length / 2)) };
+}
+(function loadApcCfg() {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'assets', 'units', 'apc', 'apc.json'), 'utf8').replace(/^\uFEFF/, ''));
+    const g = (j && j.gameplay) || {}, T = TYPES.apc;
+    const map = { hp: 'hp', cost: 'cost', buildSeconds: 'time', speed: 'speed', vision: 'vision', mass: 'mass', radius: 'r', waypointRadius: 'wpRadius' };
+    for (const k in map) if (Number.isFinite(g[k])) T[map[k]] = g[k];
+    const p = (j && j.physics) || {};
+    for (const k in p) if (k !== 'wheels' && Number.isFinite(p[k])) APC_PHYS[k] = p[k];
+    if (j && Number.isFinite(j.drawScale)) APC_PHYS.drawScale = j.drawScale;
+    if (j && Array.isArray(j.wheels) && j.wheels.length >= 2) APC_PHYS.wheels = j.wheels.map((w) => [Number(w.fwd), Number(w.right), w.steer ? 1 : 0]);
+    if (j && j.wheelRadiusPx) APC_PHYS.wheelRadiusPx = j.wheelRadiusPx;
+  } catch (e) { console.warn('[apc] assets/units/apc/apc.json nahi mili ya galat hai -> default APC physics use ho rahi hai (' + e.message + ')'); }
+  APC_GEO = apcBuildGeometry();
 })();
 // ================= STEALTH SYSTEM =================
 // Original game rule: stealth unit tab tak undetected jab tak wo khud fire na kare ya us par fire na ho; detector use expose kar deta hai.
@@ -346,14 +423,12 @@ const BASE_SPAWN = { every: 5, maxHeli: 30, maxHome:40 , maxAir: 20, awayFromPla
 // Saari distances pixels (world px) mein, Air Base ke origin (b.x, b.y) se offset.
 // Runway/hold position art ke hisaab se adjust karni ho to client mein J key dabao: runway (peeli line) aur hold circle (cyan) dikhta hai.
 const JET = {
-  runway: { sx: 61, sy: 47, ex: -257, ey: -71 },   // sx,sy = takeoff roll ka start (runway pe) | ex,ey = runway ka aakhri sira (naya air base art)
+  runway: { sx: -5, sy: -55, ex: -345, ey: 120 }, // sx,sy = hangar ke paas start | ex,ey = runway ka aakhri sira
   hold: { x: -40, y: 230 },                        // "base ke samne" circle ka centre
   holdRadius: 100 / 3, holdSpread: 10, holdSpeed: 170, holdTurnMul: 1.5, holdArrive: 60, orbitDir: -1,                   // medium circle: asli orbit radius ~ holdRadius + 55 (+0/30/60 formation spread). orbitDir: -1 = counter-clockwise, +1 = clockwise
   uturnDir: -1,                                    // takeoff ke baad U-turn ki disha (-1 = base ke samne wali taraf)
   // launch  (jet hangar ke ANDAR spawn hota hai, taxi karke runway start pe aata hai, phir takeoff run)
-  hangarInset: 95,                                 // (spawn null ho tabhi) spawn point = runway start se itna peeche
-  spawn: { x: 102, y: -93 },                       // jet yahan (hangar ke darwaze/andar) spawn hota hai; null karo to purana 'runway ke peeche' spawn chalega
-  taxiTurn: 3.0, turnDist: 40,                     // spawn se runway start tak lane pe chalte waqt mudne ki speed (rad/s) aur runway pe ghoomna shuru karne ki doori
+  hangarInset: 95,                                 // spawn point = runway start se itna peeche (hangar ke andar)
   taxiTime: 1.1, taxiSpeed: 70, taxiAccel: 120,    // hangar se bahar nikal ke runway pe dheere chalna
   takeoffAccel: 240, rotateSpeed: 300,             // is speed pe takeoff (rotate)
   liftoffMaxFrac: 0.8,                             // runway ke itne fraction tak har haal mein takeoff (runway khatam hone se pehle)
@@ -428,15 +503,14 @@ function loadTankCfg() {
 const TANK_CFG = loadTankCfg();
 const TANK_FX_TYPES = new Set(TANK_CFG.enabled === false ? [] : (Array.isArray(TANK_CFG.types) && TANK_CFG.types.length ? TANK_CFG.types : ['tank']));
 if (TANK_FX_TYPES.has('tank')) TANK_FX_TYPES.add('aatank');
-const FIELDS = ['id', 'owner', 'type', 'x', 'y', 'hp', 'a', 'z', 'groupId', 'captureProgress', 'ta', 'vx', 'vy', 'js', 'jp', 'st', 'bs'];
+const FIELDS = ['id', 'owner', 'type', 'x', 'y', 'hp', 'a', 'z', 'groupId', 'captureProgress', 'ta', 'vx', 'vy', 'js', 'jp', 'st', 'bs', 'wh'];
 const mapRoll = Math.floor(Math.random() * 10);
 const MAP_TYPE = mapRoll < 6 ? 'basic' : 'heli';
 
 // ================= BASES =================
 const FOOT = {
   heli: { cx: 0.55, cy: 0.5, rx: 6.1, ry: 3.9, lane: { x: 1.0, y0: 1.9, w: 1.2 } },
-  // Home Base (naya art): route = tank pad se ramp (bahar) tak ka khula raasta [x, y, aadha-chaudai] (tile, base origin se) -- footprint ke andar bhi yahi raasta chalne layak rehta hai
-  home: { cx: 0, cy: 0.2, rx: 6.6, ry: 3.6, route: [[0.35, -0.1, 1.25], [1.85, -0.1, 1.25], [3.3, -0.1, 1.25], [3.0, 2.2, 1.2], [4.3, 3.1, 1.2], [5.09, 3.67, 1.5], [5.56, 4.2, 1.5]] },
+  home: { cx: 0, cy: 0.3, rx: 5.8, ry: 2.9 },
   // Air Base: 7-part assembled art ke plateau ke hisaab se (origin = hangar ke paas)
   air:  { cx: -0.5, cy: 0.5, rx: 6.5, ry: 3.2 }
 };
@@ -444,16 +518,13 @@ const FOOT = {
 const canProduceAt = (baseType, at) => baseType === at;
 // APC capture ke liye base ke "mooh" (entrance) ka point: base origin se offset (px). Art ke hisaab se adjust kar sakte ho.
 const BASE_MOUTH = {
-  home: { x: 204, y: 147 },   // ramp ke neeche ka mooh (naya art)
-  heli: { x: -30, y: 120 },  // heli base ke front gate ka mooh (naya art)
-  air:  { x: 107, y: 200 }   // air base ke neeche (cliff ke samne) ka point, naya art
+  home: { x: -185, y: 140 },
+  heli: { x: 40, y: 150 },   // heli base ke neeche wali lane/tunnel ka mooh
+  air:  { x: 125, y: 140 }   // air base ka chhota hatch (neeche-right)
 };
 const MOUTH_REACH = 45;      // APC mooh ke itne px ke andar aaye tabhi capture shuru
-// Home Base: units "TANK SPAWN" pad se spawn hote hain (HOME_GATE = pad ka center, base origin se px), phir route se ramp ke raaste bahar aate hain
-const HOME_GATE = { x: 73, y: -4 };
-const HOME_PAD_SLOTS = [[0, 0], [-36, -10], [-36, 10], [36, 10], [36, -10], [-72, 0], [72, 0], [0, -22], [0, 22]]; // pad par ek ke baad ek spawn jagah (px)
-const HOME_EXIT_DIST = 110;   // spawn ke baad mooh se itna aage (neeche) tak chalte hain
-const HELI_HATCH = { x: 0, y: 0 }; // = bade (center) helipad ka center; base art ka origin wahi hai, yahin se heli spawn hota hai
+const HOME_GATE = { x: -185, y: 140 };
+const HELI_HATCH = { x: 0, y: 0 };
 const HELI_FLIGHT_ALTITUDE = 1.8;
 const HELI_TAKEOFF_SECONDS = 1.45;
 const HELI_EXIT_DISTANCE = 145;
@@ -470,6 +541,22 @@ const FALL = {
   catchUp: 400
 };
 const FALL_START = [1, 18, 36, 54];
+
+// ================= AIR CRASH SYSTEM (original game ke response.txt se) =================
+// Original: air unit mar jaye to turant gayab nahi hota. Wo ~66 frame tak neeche girta hai (height seedhi line mein ghat-ti hai),
+// heli lattu ki tarah ghoomta hai (har frame 1 step = 5deg, direction random), jet seedha girta hai, y mein thoda aage khisakta hai,
+// aur height 0 hote hi ground par explosion. Yahan wahi: server sirf timing + impact point nikalta hai, client girta hua wreck draw karta hai.
+const CRASH = {
+  enabled: true,       // false = purana behaviour (turant explosion)
+  minZ: 0.25,          // is se kam height (base/ground par takeoff ke waqt) par crash nahi, seedha blast
+  fallRate: { heli: 1.75, jet: 2.8 }, // altitude units / sec (original: heli 1.515 px/frame, jet 2.348 px/frame, 60fps)
+  spin: 5.24,          // rad/s (heli): 300 deg/s = original ka 1 step (5deg) per frame
+  driftY: 60,          // world px/sec: girte waqt screen ke neeche ki taraf khisakna (original: KN += 2 per frame)
+  momentum: 0.5,       // marne ke waqt ki speed ka itna hissa bachta hai (girte-girte 0 tak ghat-ta hai)
+  maxCarry: 420,       // carry speed ki hadd (px/s) - jet ki bahut tez speed se wreck door na ud jaye
+  impactDamage: 0,     // ground units par crash splash damage (0 = original jaisa, koi damage nahi). Chahiye to 20-40 karo
+  impactRadius: 60
+};
 const PROTO = { trees: 'trees', snd: 'snd', fallen: 'fallen' };
 
 // ================= MAP =================
@@ -603,7 +690,6 @@ const TREES = {
         if (Math.hypot(x - mx, y - my) < 5) continue;                 // mooh ke paas khula
         if (y > my && Math.abs(x - mx) < 3) continue;                 // mooh ke neeche nikalne ka raasta
         if (f.lane && y > oy + f.lane.y0 - 0.5 && Math.abs(x - (ox + f.lane.x)) < f.lane.w + 2) continue; // heli lane
-        if (f.route && routeOpen(x, y, ox, oy, f)) continue;          // home base: tank exit route par ped nahi
         if (s.type === 'air' && dx < -4 && dy > -4 && dy < 5) continue; // air base runway
         // andar ki taraf thoda ghana, bahar ki taraf thoda patla
         const dens = TREES.cliffDensity * (d < (TREES.ringIn + TREES.ringOut) / 2 ? 1 : 0.7);
@@ -705,21 +791,7 @@ function packFalls(p, mb) {
 }
 
 // ================= CHALNE LAYAK JAGAH =================
-// f.route (polyline) ke paas ka hissa blocked footprint se bahar rakho => tanks pad se ramp tak nikal sakte hain
-function routeOpen(x, y, ox, oy, f) {
-  const R = f.route;
-  if (!R) return false;
-  for (let i = 0; i < R.length - 1; i++) {
-    const ax = ox + R[i][0], ay = oy + R[i][1], vx = R[i + 1][0] - R[i][0], vy = R[i + 1][1] - R[i][1];
-    const L2 = vx * vx + vy * vy || 1;
-    const t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / L2));
-    const w = R[i][2] + (R[i + 1][2] - R[i][2]) * t;
-    if (Math.hypot(x - (ax + vx * t), y - (ay + vy * t)) <= w) return true;
-  }
-  return false;
-}
 function inFoot(x, y, ox, oy, f) {
-  if (f.route && routeOpen(x, y, ox, oy, f)) return false;
   const dx = x - (ox + f.cx), dy = y - (oy + f.cy);
   if (Math.abs(dx) >= f.rx || Math.abs(dy) >= f.ry) return false;
   if ((dx / f.rx) ** 2 + (dy / f.ry) ** 2 >= 1) return false;
@@ -767,6 +839,7 @@ function freeAt(x, y, rad) {
 const players = {}, bases = {}, units = {};
 let shells = [], events = [], nextPlayerId = 1, nextId = 1, tick = 0;
 let missiles = [], missileSeq = 0; // jet missiles (homing)
+let wrecks = [], wreckSeq = 0; // girte hue (crashing) air units
 
 // Neutral home/heli/air bases are spawned gradually by spawnNeutralBase() in the game loop.
 
@@ -782,6 +855,119 @@ function angDiff(a, b) {
   if (d > Math.PI) d -= 2 * Math.PI;
   if (d < -Math.PI) d += 2 * Math.PI;
   return d;
+}
+
+// ---- Wheeled vehicle step (APC): 6 tyre, slip angle, load transfer, steering, 3-point-turn driver ----
+function wheeledInit(u) {
+  Object.assign(u, { wz: 0, sa: 0, gear: 1, pit: 0, pitV: 0, rol: 0, rolV: 0, sr: 0, axF: 0, ayF: 0, rvT: 0, errT: 0, whInit: 1 });
+}
+function wheeledDrive(u, T, dvx, dvy) {
+  if (!u.whInit) wheeledInit(u);
+  const P = APC_PHYS, G = APC_GEO, g = P.gravity, mu = P.mu;
+  const moving = Math.hypot(dvx, dvy) > 1;
+  const vWant = Math.hypot(dvx, dvy);
+  const hd = moving ? Math.atan2(dvy, dvx) : u.a;
+  let wz = (u.wz || 0) + (u.yaw || 0); u.yaw = 0;      // collision/hit se mila spin ab real yaw rate hai, tyre grip ise khud damp karte hain
+  let a = u.a, fx = Math.cos(a), fy = Math.sin(a);
+  let vf = u.vx * fx + u.vy * fy, vr = -u.vx * fy + u.vy * fx;
+  const vf0 = vf;
+
+  // ---------- DRIVER ----------
+  const err = moving ? angDiff(hd, a) : 0, aerr = Math.abs(err);
+  if (moving) {
+    if (u.gear > 0) {
+      if (aerr > P.kturnErr && Math.abs(vf) < P.kturnSpeed && vWant > 12) { u.gear = -1; u.rvT = P.reverseMaxSec; }
+      u.errT = aerr > 1.0 ? u.errT + DT : 0;
+      if (u.errT > P.orbitSec) { u.gear = -1; u.rvT = P.reverseMaxSec; u.errT = 0; }   // waypoint ke gird chakkar => reverse se tod do
+    } else {
+      u.rvT -= DT;
+      if (u.rvT <= 0 || aerr < P.reverseDoneErr) { u.gear = 1; u.errT = 0; }
+    }
+  } else { u.gear = 1; u.errT = 0; }
+
+  const gear = u.gear;
+  let wDes = moving ? clamp(P.steerKp * err, -P.maxYawRate, P.maxYawRate) : 0;
+  let vCmd = 0;
+  if (moving) {
+    vCmd = gear > 0 ? vWant * clamp(1.15 - aerr / 1.2, 0.3, 1) : Math.min(vWant * 0.6, P.reverseSpeed);
+    vCmd = Math.min(vCmd, P.turnGrip * mu * g / Math.max(Math.abs(wDes), 0.05));       // corner mein grip se zyada speed nahi
+  }
+  const vTarget = gear * vCmd;
+
+  // steering: kinematic feed-forward + yaw-rate feedback, grip aur rate se limited
+  let sa = u.sa;
+  const vEff = gear * Math.max(Math.abs(vf), P.steerVMin);
+  let dCmd = moving ? Math.atan(G.L * wDes / vEff) + P.steerYawD * (wDes - wz) * gear : 0;
+  const dLim = Math.min(P.maxSteer, Math.atan(G.L * P.gripSteer * mu * g / Math.max(vf * vf, 400)));
+  dCmd = clamp(dCmd, -dLim, dLim);
+  sa += clamp(dCmd - sa, -P.steerRate * DT, P.steerRate * DT);
+  sa = clamp(sa, -P.maxSteer, P.maxSteer);
+  u.sa = sa;
+
+  // longitudinal accel command (speed controller + resistance feed-forward)
+  const resist = (v) => P.dragCoef * v * Math.abs(v) + P.rollRes * g * Math.tanh(v / 4);
+  let aCmd = P.speedKp * (vTarget - vf) + resist(vf);
+  if (!moving && Math.abs(vf) < 8 && Math.abs(vr) < 8) aCmd = -vf / DT * 0.2;          // parking brake
+  const accelSide = aCmd >= 0 ? 1 : -1;
+  const sameDir = vf * accelSide >= 0;                                                   // engine chal raha (brake nahi)
+  const engLim = sameDir ? (accelSide > 0 ? Math.min(P.enginePeakAccel, P.enginePower / Math.max(Math.abs(vf), 1)) : Math.min(P.enginePeakAccel * 0.6, P.enginePower / Math.max(Math.abs(vf), 1))) : P.brakeAccel;
+  aCmd = clamp(aCmd, -engLim, engLim);
+
+  // ---------- TYRES ----------
+  const n = P.substeps, h = DT / n, tq = G.track;
+  let srAcc = 0;
+  for (let s = 0; s < n; s++) {
+    const frontFrac = clamp(u.axF * P.cgHeight / (g * G.L), -0.25, 0.25);                // long. weight transfer (accel => front halka)
+    const latFrac = clamp(u.ayF * P.cgHeight / (g * tq), -0.35, 0.35);                    // lateral transfer: outer (left, right turn mein) tyre bhaari
+    let Fxb = 0, Fyb = 0, Tq = 0, srS = 0;
+    for (const w of G.wheels) {
+      const q = w.q;
+      // load: static + longitudinal transfer (front/rear) + lateral transfer (left/right)
+      let Fz = q + (w.steer ? -frontFrac / G.nFw : frontFrac / G.nRw) + (w.y < 0 ? latFrac : -latFrac) / G.nSide;
+      Fz = Math.max(0.02 * q, Fz);
+      let d = 0;
+      if (w.steer) { const t = Math.tan(sa); d = Math.atan2(G.L * t, G.L - w.y * t); }   // Ackermann
+      const cd = Math.cos(d), sd = Math.sin(d);
+      const vfi = vf - wz * w.y, vri = vr + wz * w.x;
+      const vl = vfi * cd + vri * sd, vt = -vfi * sd + vri * cd;
+      const alpha = Math.atan2(vt, Math.abs(vl) + P.lowSpeed);
+      const N = Fz * g, cap = mu * N;
+      let Fy = -cap * Math.sin(P.tyreC * Math.atan(P.tyreB * alpha));
+      const fyMax = Math.abs(vt) * q / h; if (Math.abs(Fy) > fyMax) Fy = Math.sign(Fy) * fyMax;   // ek substep mein side velocity ulti nahi hogi (stable)
+      const Fxc = aCmd * q;
+      const avail = Math.sqrt(Math.max(0, cap * cap - Fy * Fy));                          // friction circle
+      const Fx = clamp(Fxc, -avail, avail);
+      srS += clamp((Fxc - Fx) / (cap + 1e-6), -1, 1) * q;
+      const Fbx = Fx * cd - Fy * sd, Fby = Fx * sd + Fy * cd;
+      Fxb += Fbx; Fyb += Fby; Tq += w.x * Fby - w.y * Fbx;
+    }
+    // resistance (aero + rolling) body par
+    Fxb -= resist(vf); Fyb -= P.dragCoef * 3 * vr * Math.abs(vr);
+    const axw = Fxb * fx - Fyb * fy, ayw = Fxb * fy + Fyb * fx;
+    u.vx += axw * h; u.vy += ayw * h;
+    wz += Tq / (G.rg * G.rg) * h;
+    a += wz * h; fx = Math.cos(a); fy = Math.sin(a);
+    vf = u.vx * fx + u.vy * fy; vr = -u.vx * fy + u.vy * fx;
+    u.axF += ((Fxb) - u.axF) * Math.min(1, h * 9); u.ayF += ((vf * wz) - u.ayF) * Math.min(1, h * 9);
+    srAcc += srS;
+  }
+  u.a = angDiff(a, 0); u.wz = Math.abs(wz) < 0.002 ? 0 : wz;
+  const vmax = T.speed * PHYS.maxSpeedMul, vlen = Math.hypot(u.vx, u.vy);
+  if (vlen > vmax) { u.vx *= vmax / vlen; u.vy *= vmax / vlen; }
+  if (!moving && vlen < PHYS.parkSpeed) { u.vx = 0; u.vy = 0; u.wz = 0; }
+  u.sr += (srAcc / n * (aCmd >= 0 ? 1 : -1) - u.sr) * 0.25;
+
+  // body pitch/roll (second-order spring): brake => nose dive (pit>0), mod => body bahar ki taraf jhukti hai (rol)
+  const wn = 2 * Math.PI * P.springHz, z = P.springDamp;
+  const pitT = -u.axF * P.pitchGain, rolT = -u.ayF * P.rollGain;
+  u.pitV += (wn * wn * (pitT - u.pit) - 2 * z * wn * u.pitV) * DT; u.pit += u.pitV * DT;
+  u.rolV += (wn * wn * (rolT - u.rol) - 2 * z * wn * u.rolV) * DT; u.rol += u.rolV * DT;
+  u.pit = clamp(u.pit, -0.2, 0.2); u.rol = clamp(u.rol, -0.2, 0.2);
+}
+// client ko jaane wala compact wheel state: [steer*1000, yaw rate*100, wheel slip*100, pitch*1000, roll*1000, reverse]
+function whOf(u) {
+  if (!u.whInit) return 0;
+  return [Math.round(u.sa * 1000), Math.round((u.wz || 0) * 100), Math.round(u.sr * 100), Math.round(u.pit * 1000), Math.round(u.rol * 1000), u.gear < 0 ? 1 : 0];
 }
 
 const cellKey = (x, y) => Math.floor(x / 100) * 100000 + Math.floor(y / 100);
@@ -1377,21 +1563,8 @@ function jetAI(u, hash) {
 
   switch (u.jstate) {
     case JS.TAXI: {
-      u.z = 0;
+      u.a = u.ta = rwAng; u.z = 0;
       u.js = Math.min(J.taxiSpeed, u.js + J.taxiAccel * DT);
-      if (J.spawn) {
-        // hangar se runway start tak seedhi lane, phir runway ki disha mein dheere ghoom ke takeoff
-        const dx = u.rwx - u.x, dy = u.rwy - u.y, d = Math.hypot(dx, dy);
-        const want = d > J.turnDist ? Math.atan2(dy, dx) : rwAng;
-        const dA = angDiff(want, u.a), step = J.taxiTurn * DT;
-        u.a = u.ta = u.a + clamp(dA, -step, step);
-        u.vx = Math.cos(u.a) * u.js; u.vy = Math.sin(u.a) * u.js;
-        if ((d <= J.turnDist && Math.abs(angDiff(rwAng, u.a)) < 0.06) || u.jsT >= 9) {
-          u.a = u.ta = rwAng; setJState(u, JS.TAKEOFF);
-        }
-        break;
-      }
-      u.a = u.ta = rwAng;
       u.vx = rc * u.js; u.vy = rs * u.js;
       if (u.jsT >= J.taxiTime) setJState(u, JS.TAKEOFF);
       break;
@@ -1512,13 +1685,12 @@ function spawnUnit(p, type, fromBaseId) {
   if (T.jet) {
     // hangar ke paas runway start; runway pe koi aur jet ground pe ho to ruko
     const px = b.x + JET.runway.sx, py = b.y + JET.runway.sy;          // runway start (hangar ka gate)
-    const hx0 = JET.spawn ? b.x + JET.spawn.x : px - Math.cos(JET.runwayAng) * JET.hangarInset; // hangar ke andar
-    const hy0 = JET.spawn ? b.y + JET.spawn.y : py - Math.sin(JET.runwayAng) * JET.hangarInset;
+    const hx0 = px - Math.cos(JET.runwayAng) * JET.hangarInset, hy0 = py - Math.sin(JET.runwayAng) * JET.hangarInset; // hangar ke andar
     for (const id in units) {
       const o = units[id];
       if (o.jet && o.jstate >= JS.TAXI && o.jstate <= JS.TAKEOFF && Math.hypot(o.x - hx0, o.y - hy0) < JET.spawnGap) return false;
     }
-    const u = newUnit(p, type, hx0, hy0, JET.spawn ? Math.atan2(py - hy0, px - hx0) : JET.runwayAng);
+    const u = newUnit(p, type, hx0, hy0, JET.runwayAng);
     if (!u) return false;
     Object.assign(u, {
       jet: true, js: 0, w: 0, z: 0, turned: 0, jb: b.id, rwx: px, rwy: py,
@@ -1544,11 +1716,12 @@ function spawnUnit(p, type, fromBaseId) {
     return true;
   }
 
-  // Home Base: tank/scout/APC pad par spawn hote hain aur pathfinding se route ke raaste ramp se bahar nikalte hain
   const gx = b.x + HOME_GATE.x, gy = b.y + HOME_GATE.y;
-  const mouth = BASE_MOUTH.home;
-  for (let k = 0; k < HOME_PAD_SLOTS.length; k++) {
-    const x = gx + HOME_PAD_SLOTS[k][0], y = gy + HOME_PAD_SLOTS[k][1];
+  const spacing = T.r * 2 + 10;
+
+  for (let k = 0; k < 18; k++) {
+    const x = gx + (k % 3 - 1) * 8;
+    const y = gy + k * spacing;
     if (!freeAt(x, y, T.r)) continue;
 
     let busy = false;
@@ -1563,8 +1736,8 @@ function spawnUnit(p, type, fromBaseId) {
 
     const u = newUnit(p, type, x, y, Math.PI / 2);
     if (!u) return false;
-    u.tx = b.x + mouth.x + (k % 3 - 1) * 22;
-    u.ty = b.y + mouth.y + HOME_EXIT_DIST;
+    u.tx = x + (k % 3 - 1) * 22;
+    u.ty = y + 78;
     u.move = true;
     u.spawnExit = true;
     return true;
@@ -2115,7 +2288,8 @@ function navigate(u, tx, ty) {
     return { x: tx, y: ty, final: true };
   }
 
-  while (u.pi < u.path.length - 1 && Math.hypot(u.path[u.pi].x - u.x, u.path[u.pi].y - u.y) < 28) u.pi++;
+  const wpR = TYPES[u.type].wpRadius || 28; // wheeled gaadi ka turning circle bada hai => waypoint thoda door se bhi 'reached'
+  while (u.pi < u.path.length - 1 && Math.hypot(u.path[u.pi].x - u.x, u.path[u.pi].y - u.y) < wpR) u.pi++;
   if (u.pi >= u.path.length - 1) return { x: tx, y: ty, final: true };
   return { x: u.path[u.pi].x, y: u.path[u.pi].y, final: false };
 }
@@ -2159,7 +2333,7 @@ function ai(u, hash) {
   const go = (tx, ty, slow) => {
     const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy);
     if (d > 1) {
-      const s = T.speed * (u.speedMul || 1) * Math.min(1, d / slow);
+      const s = T.speed * (u.speedMul || 1) * Math.min(1, d / (slow > 1 && T.stopDist ? Math.max(slow, T.stopDist) : slow)); // wheeled: brake distance ke hisaab se pehle se dheemi
       dvx = dx / d * s;
       dvy = dy / d * s;
     }
@@ -2346,6 +2520,14 @@ function ai(u, hash) {
   u.dvx = dvx;
   u.dvy = dvy;
   const desiredSpeed = Math.hypot(dvx, dvy);
+
+  if (T.wheeled && !T.fly) { // APC: 6 tyre wali vehicle physics (wheeledDrive)
+    wheeledDrive(u, T, dvx, dvy);
+    u.ta = u.a;
+    u.dvx = u.vx;
+    u.dvy = u.vy;
+    return;
+  }
 
   if (!T.fly) {
     const hasMoveVector = desiredSpeed > 1;
@@ -2667,8 +2849,11 @@ function step() {
 
   stepMissiles(liveHash); // jet missiles: guidance + hit/blast (death cleanup neeche hota hai)
 
+  stepWrecks(); // pehle se girte wrecks: impact par blast
+
   for (const id in units) if (units[id].hp <= 0) {
-    ev('d', Math.round(units[id].x), Math.round(units[id].y), units[id].type);
+    const u = units[id];
+    if (!startCrash(u)) ev('d', Math.round(u.x), Math.round(u.y), u.type);
     delete units[id];
   }
 
@@ -2676,6 +2861,51 @@ function step() {
     const b = bases[id];
     ev('d', Math.round(b.x), Math.round(b.y), 'base');
     removeBase(b);
+  }
+}
+
+// ---------- AIR CRASH: girta hua wreck ----------
+// true = crash shuru ho gaya (blast impact par aayega). false = ground/low unit => turant blast.
+function startCrash(u) {
+  const T = TYPES[u.type];
+  if (!CRASH.enabled || !T || !T.fly) return false;
+  const z = u.z || 0;
+  if (z < CRASH.minZ) return false;
+  const rate = T.jet ? CRASH.fallRate.jet : CRASH.fallRate.heli;
+  const dur = Math.max(0.25, z / rate);
+  const id = ++wreckSeq;
+  let vx = (u.vx || 0) * CRASH.momentum, vy = (u.vy || 0) * CRASH.momentum;
+  const sp = Math.hypot(vx, vy);
+  if (sp > CRASH.maxCarry) { vx *= CRASH.maxCarry / sp; vy *= CRASH.maxCarry / sp; }
+  const spin = T.jet ? 0 : (id % 2 ? 1 : -1) * CRASH.spin; // original: heli ghoomta hai, jet seedha girta hai
+  const w = { id, type: u.type, x: u.x, y: u.y, vx, vy, t: 0, dur };
+  wrecks.push(w);
+  ev('k', Math.round(u.x), Math.round(u.y), u.type, Math.round((Number.isFinite(u.a) ? u.a : 0) * 100), Math.round(z * 10),
+    Math.round(spin * 10), Math.round(vx), Math.round(vy), Math.round(dur * 1000), CRASH.driftY, u.owner);
+  return true;
+}
+// Position formula client ke saath same: carry speed linearly 0 tak ghat-ti hai + driftY seedha.
+function wreckPos(w, t) {
+  const k = t - (t * t) / (2 * w.dur);
+  return { x: clamp(w.x + w.vx * k, 0, MAPPX), y: clamp(w.y + w.vy * k + CRASH.driftY * t, 0, MAPPX) };
+}
+function stepWrecks() {
+  if (!wrecks.length) return;
+  for (let i = wrecks.length - 1; i >= 0; i--) {
+    const w = wrecks[i];
+    w.t += DT;
+    if (w.t < w.dur) continue;
+    const p = wreckPos(w, w.dur);
+    ev('d', Math.round(p.x), Math.round(p.y), w.type);
+    if (CRASH.impactDamage > 0) {
+      for (const id in units) {
+        const o = units[id];
+        if (o.hp <= 0 || TYPES[o.type].fly) continue;
+        const d = Math.hypot(o.x - p.x, o.y - p.y);
+        if (d < CRASH.impactRadius + TYPES[o.type].r) dealUnitDamage(o, CRASH.impactDamage * (1 - d / (CRASH.impactRadius + TYPES[o.type].r) * 0.5));
+      }
+    }
+    wrecks.splice(i, 1);
   }
 }
 
@@ -2697,7 +2927,8 @@ function broadcast() {
     Math.round((Number.isFinite(u.ta) ? u.ta : u.a) * 100) / 100,
     Math.round((u.vx || 0) * 10) / 10, Math.round((u.vy || 0) * 10) / 10,
     u.jstate || 0, u.passN || 0, u.st || 0,
-    bsOf(u) // AA tank: -reload baaki (0..-1) | +burst use hua (0..1)
+    bsOf(u), // AA tank: -reload baaki (0..-1) | +burst use hua (0..1)
+    whOf(u) // wheeled (APC): [steer*1000, yaw*100, slip*100, pitch*1000, roll*1000, reverse] | 0
   ]);
 
   const bl = Object.values(bases);
