@@ -20,18 +20,27 @@ const TYPES = {
   // Anti-Air Tank (anti_air_tank.glb): 2 barrel, lambi range, lagatar burst fire. burst = itne sec lagatar fire, phir reload = itne sec ruk ke reload.
   // cd = do goli ke beech ka gap (sec). shellSpeed + lead: target ki speed ke hisaab se aage ka point maarta hai. Numbers assets/units/aatank/aatank.json 'gameplay' se override hote hain.
   aatank: { at: 'home', label: 'Anti-Air Tank', aa: true, spotAir: true, formation: true, groupMax: 7, cost: 150, time: 5, hp: 140, speed: 150, accel: 390, brake: 680, turn: 2.35, grip: 7.2, r: 16, mass: 2.5, dmg: 2.5, range: 560, cd: 0.09, vision: 950, turret: true, turretTurn: 5.2, turretReturnTurn: 1.7, turretReturnDelay: 2.5, fireTol: 0.05, muzzle: 34, burst: 10, reload: 2, shellSpeed: 1100, lead: true, barrelSep: 10, spread: 0.012 },
+  // Rocket Launcher (rocket_launcher.glb): hull + turret(rack) alag 144-frame. Turret har direction me ghoomta hai. hitAll: true => ground, air aur base SAB par fire karta hai.
+  // rocket: true => ek volley me 'salvo' rockets (rocketGap sec ke gap par), cd = volley reload. Numbers assets/units/rocketlauncher/rocketlauncher.json 'gameplay' se override hote hain.
+  rocketlauncher: { at: 'home', label: 'Rocket Launcher', hitAll: true, rocket: true, spotAir: true, formation: true, groupMax: 9, cost: 200, time: 8, hp: 150, speed: 130, accel: 380, brake: 680, turn: 2.2, grip: 7.2, r: 17, mass: 2.8, dmg: 14, range: 520, cd: 7, vision: 700, turret: true, turretTurn: 3.0, turretReturnTurn: 1.7, turretReturnDelay: 2.5, fireTol: 0.06, muzzle: 26, salvo: 6, rocketGap: 0.11, shellSpeed: 560, lead: true, spread: 0.035 },
   heli:  { at: 'heli', fly: true, spot: true, formation: true, groupMax: 12, cost: 2, time: 0, hp: 110, speed: 500, accel: 720, brake: 760, turn: 4.2, r: 19, mass: 1.2, dmg: 9, range: 230, cd: 0.5, vision: 450 },
   mi24:  { at: 'heli', label: 'Mi 24 Hind', fly: true, spot: true, formation: true, groupMax: 3, cost: 750, time: 18, hp: 260, speed: 420, accel: 620, brake: 700, turn: 3.2, r: 26, mass: 3.0, dmg: 28, range: 300, cd: 0.55, vision: 500, spriteWidth: 190, rotorScale: 1.0, selectRadius: 88, visualLift: 58 },
+  // HAL Prachand (Prachand.glb): light attack helicopter, Heli Base se train hota hai. Sprites: assets/units/prachand/ (spriteWidth = rotor disc ka screen diameter px)
+  prachand: { at: 'heli', label: 'HAL Prachand', fly: true, spot: true, formation: true, groupMax: 4, cost: 600, time: 14, hp: 230, speed: 450, accel: 650, brake: 720, turn: 3.5, r: 24, mass: 2.4, dmg: 24, range: 290, cd: 0.5, vision: 490, spriteWidth: 165, rotorScale: 1.0, selectRadius: 80, visualLift: 56 },
   p188:  { at: 'heli', label: 'P 188', fly: true, spot: true, formation: true, groupMax: 4, cost: 450, time: 12, hp: 190, speed: 460, accel: 660, brake: 730, turn: 3.6, r: 22, mass: 2.0, dmg: 20, range: 270, cd: 0.5, vision: 470, spriteScale: 0.8, selectRadius: 70, visualLift: 54 },
   // Jet Fighter: sirf Air Base se train hota hai. speed = max speed, turn = max yaw rate (rad/s), dmg = har goli ka damage (2 goli per volley)
-  jet:   { at: 'air', label: 'Jet Fighter', fly: true, jet: true, spot: true, groupMax: 1, cost: 8, time: 0, hp: 200, speed: 8020, accel: 300, brake: 350, turn: 2.1, r: 22, mass: 2.2, dmg: 12, range: 340, cd: 0.09, vision: 520, spriteScale: 0.5, selectRadius: 70, visualLift: 50 },
+  jet:   { at: 'air', label: 'Jet Fighter', fly: true, jet: true, spot: true, groupMax: 1, cost: 8, time: 120, hp: 200, speed: 8020, accel: 300, brake: 350, turn: 2.1, r: 22, mass: 2.2, dmg: 12, range: 340, cd: 0.09, vision: 520, spriteScale: 0.5, selectRadius: 70, visualLift: 50 },
   // F-16 Falcon (jet2): Air Base se train hota hai, jet ki tarah hi flight/attack AI use karta hai (jet: true). sprite = client ka sprite set (assets/units/jet2/f16-*.png)
-  jet2:  { at: 'air', label: 'F-16 Falcon', sprite: 'f16', fly: true, jet: true, spot: true, groupMax: 1, cost: 8, time: 0, hp: 200, speed: 8020, accel: 300, brake: 350, turn: 2.1, r: 22, mass: 2.2, dmg: 12, range: 340, cd: 0.09, vision: 520, spriteScale: 0.5, selectRadius: 70, visualLift: 50 },
+  jet2:  { at: 'air', label: 'F-16 Falcon', sprite: 'f16', fly: true, jet: true, spot: true, groupMax: 1, cost: 8, time: 360, hp: 200, speed: 8020, accel: 300, brake: 350, turn: 2.1, r: 22, mass: 2.2, dmg: 12, range: 340, cd: 0.09, vision: 520, spriteScale: 0.5, selectRadius: 70, visualLift: 50 },
   // Stealth Jet (flying-wing bomber): jet flight AI + STEALTH system (neeche STEALTH config). Cloaked rehta hai jab tak: fire kare / hit ho / enemy detector paas aaye.
   // Glass cannon: hp kam, first-strike (ambush) damage zyada. sprite = assets/units/stealth/stealth-*.png (72 frames, 5 deg step)
-  stealth: { at: 'air', label: 'Stealth Jet', sprite: 'stealth', fly: true, jet: true, stealth: true, spot: true, groupMax: 1, cost: 8, time: 0, hp: 150, speed: 8020, accel: 260, brake: 330, turn: 1.6, r: 24, mass: 2.6, dmg: 16, range: 380, cd: 0.14, vision: 560, detect: 150, spriteScale: 0.55, selectRadius: 75, visualLift: 50 },
+  stealth: { at: 'air', label: 'Stealth Jet', sprite: 'stealth', fly: true, jet: true, stealth: true, spot: true, groupMax: 1, cost: 8, time: 600, hp: 150, speed: 8020, accel: 260, brake: 330, turn: 1.6, r: 24, mass: 2.6, dmg: 16, range: 380, cd: 0.14, vision: 560, detect: 150, spriteScale: 0.55, selectRadius: 75, visualLift: 50 },
   // APC (Ural 6x6): wheeled: true => 6 tyre wali real vehicle physics (neeche APC_PHYS, numbers assets/units/apc/apc.json se). wpRadius = path waypoint itne px paas aaye to agla waypoint
   // (gaadi ka turning circle bada hai), stopDist = final target par itni door se dheemi hona shuru (brake distance). turnFirst ab sirf purane (non-wheeled) physics ke liye hai.
+  // S-400 (TEL 8x8, s400.glb): wheeled: true => 8 tyre real vehicle physics (S400_PHYS, assets/units/s400/s400.json). sam: true => launcher pehle 90 deg uthta hai (el 0..1), phir SAM missiles.
+  // aa: true => sirf air units par fire (hitAll: true kar do to ground/base par bhi). vision 1300 = kisi bhi unit se zyada. Numbers s400.json 'gameplay' se override hote hain.
+  s400:  { at: 'home', label: 'S-400 SAM', aa: true, sam: true, spot: true, wheeled: true, formation: true, groupMax: 4, cost: 260, time: 14, hp: 220, speed: 140, accel: 380, brake: 680, turn: 2.0, grip: 7.0, r: 22, mass: 6, dmg: 20, range: 900, cd: 7, vision: 1300, wpRadius: 50, stopDist: 150, selectRadius: 46,
+           salvo: 2, salvoGap: 0.7, raiseSec: 1.6, lowerSec: 1.4, lowerDelay: 2.5, samStill: 30, samMul: 2.2, samSpeed0: 260, samSpeedMax: 900, samAccel: 600, samTurn: 4.2, samLife: 4.5, samZ: 40, muzzleFwd: -34.5 },
   apc:   { at: 'home', capture: true, captureOnly: true, groupable: false, cost: 140, time: 5, hp: 120, speed: 270, accel: 700, brake: 1000, turn: 3.8, grip: 7.5, r: 14, mass: 1.7, dmg: 0, range: 0, cd: 999, vision: 320, wheeled: true, wpRadius: 44, stopDist: 200, turnFirst: 0.12 }
 };
 // ================= GROUND PHYSICS CONFIG =================
@@ -40,7 +49,7 @@ const TYPES = {
 // Isliye turn par thoda drift, collision/shell-hit ka impulse persist karta hai aur dheere decay hota hai.
 const PHYS = {
   gripScale: 2.2,      // lateral grip multiplier (bada = chipka hua, chhota = zyada drift/slide)
-  driftLoss: 0.45,     // tez speed + hard steering par grip kitna kam ho (0 = kabhi nahi, 1 = bilkul chhoot jaye)
+  driftLoss: 0.5,     // tez speed + hard steering par grip kitna kam ho (0 = kabhi nahi, 1 = bilkul chhoot jaye)
   stickSpeed: 3,       // itni se kam sideways speed (px/s) seedha 0 (static friction)
   parkSpeed: 6,        // order nahi + speed isse kam => parking brake, gaadi puri ruk jaye
   maxSpeedMul: 1.5,    // collision/knock se bhi speed T.speed * ye se zyada nahi
@@ -55,14 +64,14 @@ const PHYS = {
   wallBounce: 0.18,    // deewar/pani se takrane par normal velocity ka kitna hissa wapas
   wallFriction: 0.9    // deewar ke saath ragadte waqt tangential speed ka bacha hua hissa per tick
 };
-const BASE = { hp: 15000, defenseHp: 1800, r: 80, maxQueue: 5, vision: 520 };
+const BASE = { hp: 15000, defenseHp: 1800, r: 150, maxQueue: 5, vision: 520 };
 // ================= ECONOMY =================
 // Titanium = PREMIUM currency (unit train/upgrade ke liye use nahi hota; sirf jama hota hai, aage premium features ke liye).
 // Units ab 3 resources se train hote hain: concrete, steel, aluminium. Fuel bhi banta/jama hota hai par unit cost me nahi lagta.
 const RES_KEYS = ['concrete', 'steel', 'aluminium', 'fuel'];
 const ECON = {
   startRes: { concrete: 300000, steel: 300000, aluminium: 300000, fuel: 10000 },
-  startTitanium: 0,
+  startTitanium: 100, // Gold (test ke liye 100)
   baseRate: 1,       // har resource building ka level 0 par production (per second)
   perLevel: 100.5      // har level par extra production (per second): rate = baseRate + perLevel * level
 };
@@ -71,15 +80,47 @@ const UNIT_COST = {
   scout: { concrete: 20, steel: 20, aluminium: 20 },
   tank:  { concrete: 60, steel: 50, aluminium: 10 },
   aatank: { concrete: 70, steel: 60, aluminium: 40 },
+  rocketlauncher: { concrete: 80, steel: 90, aluminium: 60 },
   apc:   { concrete: 60, steel: 50, aluminium: 30 },
-  heli:  { concrete: 0, steel: 1, aluminium: 1 },
+  s400:  { concrete: 120, steel: 150, aluminium: 120 },
+  heli:  { concrete: 100, steel: 120, aluminium: 150 },
   mi24:  { concrete: 100, steel: 250, aluminium: 400 },
+  prachand: { concrete: 80, steel: 200, aluminium: 320 },
   p188:  { concrete: 50, steel: 150, aluminium: 250 },
-  jet:   { concrete: 2, steel: 3, aluminium: 3 },
-  jet2:  { concrete: 2, steel: 3, aluminium: 3 },
-  stealth: { concrete: 6, steel: 8, aluminium: 10 } // test ke liye kam; real game mein badha do
+  jet:   { concrete: 200, steel: 300, aluminium: 350 },
+  jet2:  { concrete: 2000, steel: 3000, aluminium: 3500 },
+  stealth: { concrete: 600000, steel: 800000, aluminium: 100000 } // test ke liye kam; real game mein badha do
 };
 for (const k in TYPES) TYPES[k].res = UNIT_COST[k] || { concrete: 0, steel: 0, aluminium: 0 };
+// ================= MILITARY CAP + UNIT INFO (hover panel) =================
+const MIL_CAP = 1000; // saare units (+ training queue) ka military total isse zyada nahi ho sakta
+const UNIT_MIL = { scout: 5, tank: 20, aatank: 20, rocketlauncher: 25, s400: 40, apc: 10, heli: 10, mi24: 30, prachand: 28, p188: 25, jet: 30, jet2: 30, stealth: 30 };
+const UNIT_DESC = {
+  scout: 'Very fast light scout. Weak armor, good for spotting.',
+  tank: 'Main battle tank. Average armor and armament.',
+  aatank: 'Anti-air tank. Only attacks air units, long range, burst fire.',
+  rocketlauncher: 'Rocket launcher. Fires rocket volleys at ground, air and bases. Turret rotates 360 degrees.',
+  s400: 'S-400 SAM launcher (8x8). Raises its launcher 90 degrees, then fires homing missiles at air units only. Huge vision and range.',
+  apc: 'Wheeled truck. Captures neutral and weakened enemy bases (consumed).',
+  heli: 'Light attack helicopter. Trains at the Heli Base.',
+  mi24: 'Heavy armored attack helicopter.',
+  prachand: 'HAL Prachand light attack helicopter. Agile and fast-firing, with both rotors animated. Trains at the Heli Base.',
+  p188: 'Fast medium attack helicopter.',
+  jet: 'Fighter jet. Trains at the Air Base.',
+  jet2: 'F-16 Falcon fighter. Trains at the Air Base.',
+  stealth: 'Stealth bomber. Cloaked until it fires or gets detected.'
+};
+for (const k in TYPES) { TYPES[k].mil = UNIT_MIL[k] || 10; TYPES[k].desc = UNIT_DESC[k] || ''; }
+function militaryUsed(p) {
+  let m = 0;
+  for (const o of Object.values(units)) if (o.owner === p.id && o.hp > 0) m += (TYPES[o.type] && TYPES[o.type].mil) || 0;
+  for (const q of p.queue) m += (TYPES[q.type] && TYPES[q.type].mil) || 0;
+  return m;
+}
+// ================= TEMPORARY PRODUCTION BOOST (Gold) =================
+// Ek base ka ek resource ACCEL.mult x tez banta hai 1 ya 15 ghante (real time) tak. Roz ek baar 1h Steel free.
+const ACCEL = { mult: 3, costs: { 1: { concrete: 1, steel: 2, aluminium: 3, fuel: 4 }, 15: { concrete: 15, steel: 30, aluminium: 45, fuel: 60 } } };
+const MAP_ID = process.env.MAP_ID || String(1000 + Math.floor(Math.random() * 9000));
 // ================= TANK TURRET CONFIG: assets/units/tank/tank.json -> "gameplay" =================
 // turretTurn (rad/s, aim), turretReturnTurn (rad/s, wapas aage), turretReturnDelay (sec), fireTolerance (rad), muzzleDist (world px). JSON badalne ke baad server restart karo.
 (function loadTankPackCfg() {
@@ -100,6 +141,16 @@ for (const k in TYPES) TYPES[k].res = UNIT_COST[k] || { concrete: 0, steel: 0, a
     for (const k in map) if (Number.isFinite(g[k])) T[map[k]] = g[k];
     if (typeof g.leadTarget === 'boolean') T.lead = g.leadTarget;
   } catch (e) { console.warn('[aatank] assets/units/aatank/aatank.json nahi mili ya galat hai -> default AA settings use ho rahe hain (' + e.message + ')'); }
+})();
+// ================= ROCKET LAUNCHER CONFIG: assets/units/rocketlauncher/rocketlauncher.json -> "gameplay" =================
+(function loadRocketCfg() {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'assets', 'units', 'rocketlauncher', 'rocketlauncher.json'), 'utf8').replace(/^\uFEFF/, ''));
+    const g = (j && j.gameplay) || {}, T = TYPES.rocketlauncher;
+    const map = { range: 'range', vision: 'vision', damage: 'dmg', salvo: 'salvo', rocketGap: 'rocketGap', reloadSeconds: 'cd', shellSpeed: 'shellSpeed', turretTurn: 'turretTurn', turretReturnTurn: 'turretReturnTurn', turretReturnDelay: 'turretReturnDelay', fireTolerance: 'fireTol', muzzleDist: 'muzzle', spread: 'spread' };
+    for (const k in map) if (Number.isFinite(g[k])) T[map[k]] = g[k];
+    if (typeof g.leadTarget === 'boolean') T.lead = g.leadTarget;
+  } catch (e) { console.warn('[rocketlauncher] assets/units/rocketlauncher/rocketlauncher.json nahi mili ya galat hai -> default settings (' + e.message + ')'); }
 })();
 // ================= WHEELED VEHICLE PHYSICS (APC = Ural 6x6 truck): assets/units/apc/apc.json =================
 // Pehle APC ek "point" ki tarah chalta tha (heading par velocity snap). Ab har gaadi ke 6 tyre alag simulate hote hain:
@@ -146,8 +197,8 @@ const APC_PHYS = {
   wheels: [[54.6, 22.0, 1], [54.6, -22.0, 1], [-25.5, 22.0, 0], [-25.5, -22.0, 0], [-53.8, 22.0, 0], [-53.8, -22.0, 0]]
 };
 let APC_GEO = null;
-function apcBuildGeometry() {
-  const P = APC_PHYS, s = P.drawScale;
+function apcBuildGeometry(P0) {
+  const P = P0 || APC_PHYS, s = P.drawScale;
   const ws = P.wheels.map((w) => ({ fwd: w[0] * s, right: w[1] * s, steer: !!w[2] }));
   const front = ws.filter((w) => w.steer), rear = ws.filter((w) => !w.steer);
   const xf = front.reduce((a, w) => a + w.fwd, 0) / Math.max(1, front.length);
@@ -177,6 +228,31 @@ function apcBuildGeometry() {
   } catch (e) { console.warn('[apc] assets/units/apc/apc.json nahi mili ya galat hai -> default APC physics use ho rahi hai (' + e.message + ')'); }
   APC_GEO = apcBuildGeometry();
 })();
+// ================= S-400 (8x8) wheeled physics + gameplay: assets/units/s400/s400.json =================
+// APC ki hi wheeledDrive() physics use hoti hai, bas is gaadi ke apne PHYS/GEO (8 tyre, aage ke 2 axle steer) aur numbers.
+const S400_PHYS = Object.assign({}, APC_PHYS, {
+  loadFront: 0.5, cgHeight: 14, enginePeakAccel: 105, enginePower: 11500, reverseSpeed: 50, brakeAccel: 210, maxSteer: 0.52, steerRate: 1.5, maxYawRate: 0.95, kturnSpeed: 40, springHz: 1.4, springDamp: 0.38,
+  drawScale: 0.36, wheelRadiusPx: 10.1,
+  wheels: [[52, 15.4, 1], [52, -15.4, 1], [23.8, 15.4, 1], [23.8, -15.4, 1], [-28.6, 15.4, 0], [-28.6, -15.4, 0], [-60.4, 15.4, 0], [-60.4, -15.4, 0]]
+});
+let S400_GEO = null;
+(function loadS400Cfg() {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'assets', 'units', 's400', 's400.json'), 'utf8').replace(/^\uFEFF/, ''));
+    const g = (j && j.gameplay) || {}, T = TYPES.s400;
+    const map = { hp: 'hp', cost: 'cost', buildSeconds: 'time', speed: 'speed', vision: 'vision', mass: 'mass', radius: 'r', range: 'range', reloadSeconds: 'cd', salvo: 'salvo', salvoGap: 'salvoGap', raiseSeconds: 'raiseSec', lowerSeconds: 'lowerSec', lowerDelay: 'lowerDelay',
+      missileDamageMul: 'samMul', missileSpeedStart: 'samSpeed0', missileSpeedMax: 'samSpeedMax', missileAccel: 'samAccel', missileTurnRate: 'samTurn', missileLife: 'samLife', launchHeight: 'samZ', muzzleFwd: 'muzzleFwd', waypointRadius: 'wpRadius' };
+    for (const k in map) if (Number.isFinite(g[k])) T[map[k]] = g[k];
+    if (typeof g.hitAll === 'boolean') { T.hitAll = g.hitAll; if (g.hitAll) T.aa = false; }
+    const p = (j && j.physics) || {};
+    for (const k in p) if (k !== 'wheels' && Number.isFinite(p[k])) S400_PHYS[k] = p[k];
+    if (j && Number.isFinite(j.drawScale)) S400_PHYS.drawScale = j.drawScale;
+    if (j && Array.isArray(j.wheels) && j.wheels.length >= 2) S400_PHYS.wheels = j.wheels.map((w) => [Number(w.fwd), Number(w.right), w.steer ? 1 : 0]);
+    if (j && j.wheelRadiusPx) S400_PHYS.wheelRadiusPx = j.wheelRadiusPx;
+  } catch (e) { console.warn('[s400] assets/units/s400/s400.json nahi mili ya galat hai -> default S-400 settings use ho rahi hain (' + e.message + ')'); }
+  S400_GEO = apcBuildGeometry(S400_PHYS);
+})();
+const WH_PHYS = { apc: APC_PHYS, s400: S400_PHYS }, WH_GEO = { apc: APC_GEO, s400: S400_GEO };
 // ================= STEALTH SYSTEM =================
 // Original game rule: stealth unit tab tak undetected jab tak wo khud fire na kare ya us par fire na ho; detector use expose kar deta hai.
 // T.detect = us unit ki stealth-detection radius (world px). Default: spot units apni vision ka 45%. Bases radar/detector tower ki tarah baseDetect se detect karte hain.
@@ -213,6 +289,8 @@ const FORM = {
   turnGate: 0.16,       // ground group: order ke baad SAB units ka muh itne rad (~9 deg) ke andar aane tak sab jagah par ghoomte hain, chalte nahi
   turnMaxWait: 3.5,     // sec: koi unit atka ho to bhi itni der baad group chal padta hai
   lastAddedFirst: true, // ground group mein damage sabse AAKHIR mein add hue tank par jaata hai (wahi pehle destroy hota hai). false = normal (jise goli lagi usi ka hp kam)
+  restDelay: 20,        // ticks (~0.7s): leader ruka rahe to group REST ring mein assemble hota hai
+  restSpacing: 1.2,     // rest ring mein units ke beech doori multiplier
   lagFree: 1.5, lagFull: 4 // koi follower slot se spacing*lagFree se zyada peeche ho to leader dheema hota hai (spacing*lagFull par sabse dheema)
 };
 const spacingFor = (T) => T.fly ? (T.selectRadius || T.r * 2.15) * FORM.airSpacing : T.r * FORM.groundSpacing;
@@ -244,6 +322,7 @@ function dealUnitDamage(o, dmg) {
 // Kaun kis par fire kar sakta hai: AA tank sirf air | heli sab par | normal tank/scout sirf ground (aur base)
 function canHitUnit(T, o) {
   const air = !!TYPES[o.type].fly;
+  if (T.hitAll) return true; // Rocket Launcher: ground + air dono
   return T.aa ? air : (T.fly ? true : !air);
 }
 const canHitBase = (T) => !T.aa;
@@ -277,6 +356,15 @@ function formationOffsets(n, spacing) {
   out.push({ x: 0, y: 0 }); // leader ka slot (aakhri)
   return out;
 }
+// REST layout: group ruk jaye to leader beech mein, baaki SAB ek hi gol ring mein (muh bahar ki taraf) - original game jaisa assemble.
+function restLayout(n, spacing) {
+  if (n < 4) return formationLayout(n, spacing);
+  const sp = spacing * FORM.restSpacing, m = n - 1, R = Math.max(sp, sp / (2 * Math.sin(Math.PI / m)));
+  const offs = [];
+  for (let k = 0; k < m; k++) { const a = 2 * Math.PI * k / m; offs.push({ x: Math.cos(a) * R, y: Math.sin(a) * R }); }
+  offs.push({ x: 0, y: 0 });
+  return { offs, leaderSlot: offs.length - 1, ext: R + sp / 2 };
+}
 function formationLayout(n, spacing) {
   let offs = formationOffsets(n, spacing), leaderSlot = offs.length - 1;
   if (n < 4) { // leader ko origin par laao (baaki uske hisaab se)
@@ -300,7 +388,7 @@ function getFormState(gid, leader) {
 }
 // leader ke frame mein har member apne sabse paas wale khaali slot par (raste cross na hon)
 function rebuildSlots(st, members, leader, T) {
-  const spacing = spacingFor(T), lay = formationLayout(members.length, spacing);
+  const spacing = spacingFor(T), lay = st.rest ? restLayout(members.length, spacing) : formationLayout(members.length, spacing);
   st.offs = lay.offs; st.ext = lay.ext; st.spacing = spacing; st.slotOf = new Map();
   const fx = Math.cos(st.heading), fy = Math.sin(st.heading);
   const usedU = new Set([leader.id]), usedS = new Set([lay.leaderSlot]);
@@ -339,11 +427,17 @@ function updateFormations(list) {
     if (st.leaderId && st.leaderId !== leader.id && st.dest && !leader.move && !leader.target) {
       leader.tx = st.dest.x; leader.ty = st.dest.y; leader.move = true; leader.auto = false; resetNav(leader);
     }
+    // REST: leader order-free (move/target nahi) kuch der rahe to group gol ring mein assemble hota hai
+    const idleNow = !(leader.move || leader.target);
+    st.idleT = idleNow ? (st.idleT || 0) + 1 : 0;
+    const wantRest = st.idleT > FORM.restDelay;
+    if (wantRest !== !!st.rest) { st.rest = wantRest; st.reslot = true; }
     // formation ka muh: target ho to target ki taraf, warna leader jidher chal raha hai
     const tg = leader.target, tt = tg ? (tg.k === 'b' ? bases[tg.id] : units[tg.id]) : null;
     let want = null;
     if (tt) want = Math.atan2(tt.y - leader.y, tt.x - leader.x);
     else if (leader.move && Math.hypot(leader.vx, leader.vy) > 25) want = Math.atan2(leader.vy, leader.vx);
+    else if (leader.move) want = Math.atan2(leader.ty - leader.y, leader.tx - leader.x); // chalne se pehle hi destination ki taraf muh
     if (want !== null) st.heading += clamp(angDiff(want, st.heading), -FORM.headingTurn * DT, FORM.headingTurn * DT);
     if (st.reslot || st.n !== members.length || st.leaderId !== leader.id) {
       rebuildSlots(st, members, leader, T);
@@ -384,7 +478,7 @@ function updateFormations(list) {
         const f = nearestFree(Math.floor(sx / TILE), Math.floor(sy / TILE));
         if (f) { sx = (f[0] + .5) * TILE; sy = (f[1] + .5) * TILE; }
       }
-      u.fslot = { x: sx, y: sy }; u.fl = leader.id; u.fext = st.ext; u.fhead = st.heading; u.speedMul = 1; u.fHold = hold;
+      u.fslot = { x: sx, y: sy }; u.fl = leader.id; u.fext = st.ext; u.fhead = (st.rest && (o.x || o.y)) ? st.heading + Math.atan2(o.y, o.x) : st.heading; u.speedMul = 1; u.fHold = hold;
       // atka hua follower (door + rukka hua, ~3 sec) group ko rok na de: leader uske liye intezaar nahi karta
       const dl = Math.hypot(u.x - sx, u.y - sy);
       u.stkT = (dl > st.spacing * 2.5 && Math.hypot(u.vx, u.vy) < 12) ? (u.stkT || 0) + 1 : 0;
@@ -423,13 +517,14 @@ const BASE_SPAWN = { every: 5, maxHeli: 30, maxHome:40 , maxAir: 20, awayFromPla
 // Saari distances pixels (world px) mein, Air Base ke origin (b.x, b.y) se offset.
 // Runway/hold position art ke hisaab se adjust karni ho to client mein J key dabao: runway (peeli line) aur hold circle (cyan) dikhta hai.
 const JET = {
-  runway: { sx: -5, sy: -55, ex: -345, ey: 120 }, // sx,sy = hangar ke paas start | ex,ey = runway ka aakhri sira
-  hold: { x: -40, y: 230 },                        // "base ke samne" circle ka centre
+  // Nayi Air Base art (assets/bases/air_base.webp) ke runway ke hisaab se
+  runway: { sx: -255, sy: -63, ex: 328, ey: 160 }, // sx,sy = runway ka upar-baayan sira (takeoff start) | ex,ey = neeche-daayan sira
+  hold: { x: -60, y: 430 },                        // "base ke samne" circle ka centre
   holdRadius: 100 / 3, holdSpread: 10, holdSpeed: 170, holdTurnMul: 1.5, holdArrive: 60, orbitDir: -1,                   // medium circle: asli orbit radius ~ holdRadius + 55 (+0/30/60 formation spread). orbitDir: -1 = counter-clockwise, +1 = clockwise
-  uturnDir: -1,                                    // takeoff ke baad U-turn ki disha (-1 = base ke samne wali taraf)
-  // launch  (jet hangar ke ANDAR spawn hota hai, taxi karke runway start pe aata hai, phir takeoff run)
-  hangarInset: 95,                                 // spawn point = runway start se itna peeche (hangar ke andar)
-  taxiTime: 1.1, taxiSpeed: 70, taxiAccel: 120,    // hangar se bahar nikal ke runway pe dheere chalna
+  uturnDir: 1,                                     // takeoff ke baad U-turn ki disha (-1 = base ke samne wali taraf)
+  // launch  (jet hangar ke darwaze par spawn hota hai, apron se taxi karke runway start par aata hai, ghoom kar takeoff run)
+  taxiPath: [{ x: 107, y: -78 }, { x: 17, y: -35 }, { x: -122, y: -41 }], // pehla point = hangar ka darwaza (spawn); iske baad runway.sx,sy
+  taxiSpeed: 130, taxiAccel: 220, taxiTurn: 3.5,
   takeoffAccel: 240, rotateSpeed: 300,             // is speed pe takeoff (rotate)
   liftoffMaxFrac: 0.8,                             // runway ke itne fraction tak har haal mein takeoff (runway khatam hone se pehle)
   climbSeconds: 3.0, climbSpeed: 420, uturnZ: 1.1, uturnAlign: 0.4, uturnMinTurn: 1.0, spawnGap: 120,
@@ -502,33 +597,63 @@ function loadTankCfg() {
 }
 const TANK_CFG = loadTankCfg();
 const TANK_FX_TYPES = new Set(TANK_CFG.enabled === false ? [] : (Array.isArray(TANK_CFG.types) && TANK_CFG.types.length ? TANK_CFG.types : ['tank']));
-if (TANK_FX_TYPES.has('tank')) TANK_FX_TYPES.add('aatank');
-const FIELDS = ['id', 'owner', 'type', 'x', 'y', 'hp', 'a', 'z', 'groupId', 'captureProgress', 'ta', 'vx', 'vy', 'js', 'jp', 'st', 'bs', 'wh'];
+if (TANK_FX_TYPES.has('tank')) { TANK_FX_TYPES.add('aatank'); TANK_FX_TYPES.add('rocketlauncher'); TANK_FX_TYPES.add('s400'); }
+const FIELDS = ['id', 'owner', 'type', 'x', 'y', 'hp', 'a', 'z', 'groupId', 'captureProgress', 'ta', 'vx', 'vy', 'js', 'jp', 'st', 'bs', 'wh', 'el'];
 const mapRoll = Math.floor(Math.random() * 10);
 const MAP_TYPE = mapRoll < 6 ? 'basic' : 'heli';
 
 // ================= BASES =================
-const FOOT = {
-  heli: { cx: 0.55, cy: 0.5, rx: 6.1, ry: 3.9, lane: { x: 1.0, y0: 1.9, w: 1.2 } },
-  home: { cx: 0, cy: 0.3, rx: 5.8, ry: 2.9 },
-  // Air Base: 7-part assembled art ke plateau ke hisaab se (origin = hangar ke paas)
-  air:  { cx: -0.5, cy: 0.5, rx: 6.5, ry: 3.2 }
+// Base art = ek-ek poori image (assets/bases/*.webp). Neeche sab points IMAGE PIXEL mein hain:
+//   s = image -> world scale, o = base ka origin (b.x, b.y), poly = zameen/cliff ka outline (isme ground gaadi nahi ja sakti)
+// s ya o badlo to index.html ka BASE_LAYOUT bhi badalna: x = -o[0]*s, y = -o[1]*s
+const BASE_ART = {
+  home: { s: 0.44, o: [760, 540], poly: [[10,640],[20,420],[100,330],[150,250],[300,190],[420,60],[640,10],[760,90],[960,170],[1010,240],[1200,300],[1450,420],[1525,500],[1520,640],[1420,720],[1260,820],[1320,890],[1215,960],[1130,970],[1000,880],[900,950],[700,975],[450,960],[240,870],[100,790],[20,700]] },
+  heli: { s: 0.46, o: [762, 532], poly: [[10,640],[20,540],[90,440],[110,370],[200,300],[300,230],[380,120],[500,60],[640,5],[740,60],[870,30],[960,110],[1140,140],[1290,250],[1400,330],[1480,430],[1515,520],[1500,640],[1400,740],[1250,850],[1100,920],[900,940],[700,950],[600,900],[500,975],[310,925],[280,900],[150,830],[40,730]] },
+  air:  { s: 0.58, o: [770, 500], poly: [[10,520],[40,430],[100,320],[290,270],[350,200],[390,120],[480,60],[580,20],[740,70],[800,40],[860,5],[920,90],[1180,170],[1300,250],[1400,320],[1470,400],[1520,480],[1535,640],[1450,700],[1420,740],[1505,780],[1505,850],[1380,920],[1200,990],[1000,1000],[900,940],[700,870],[500,800],[300,730],[120,660],[20,590]] }
 };
+const artPoint = (type, ix, iy) => { const A = BASE_ART[type]; return { x: Math.round((ix - A.o[0]) * A.s), y: Math.round((iy - A.o[1]) * A.s) }; };
+// FOOT: outline world px mein (origin se offset) + uska bounding box (tiles mein)
+const FOOT = {};
+for (const type in BASE_ART) {
+  const pts = BASE_ART[type].poly.map((p) => artPoint(type, p[0], p[1]));
+  const xs = pts.map((p) => p.x / TILE), ys = pts.map((p) => p.y / TILE);
+  FOOT[type] = {
+    pts, cx: (Math.min(...xs) + Math.max(...xs)) / 2, cy: (Math.min(...ys) + Math.max(...ys)) / 2,
+    rx: (Math.max(...xs) - Math.min(...xs)) / 2, ry: (Math.max(...ys) - Math.min(...ys)) / 2
+  };
+}
+function inPoly(px, py, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[i], b = pts[j];
+    if ((a.y > py) !== (b.y > py) && px < (b.x - a.x) * (py - a.y) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+function segDist(px, py, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, k = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - a.x - dx * k, py - a.y - dy * k);
+}
+// base ka hit-circle radius (goli/missile/hover ke liye)
+const BASE_R = { home: 150, heli: 150, air: 220 };
 // Heli sirf Heli Base se, jet sirf Air Base se, tank/scout/APC Home Base se
 const canProduceAt = (baseType, at) => baseType === at;
 // APC capture ke liye base ke "mooh" (entrance) ka point: base origin se offset (px). Art ke hisaab se adjust kar sakte ho.
 const BASE_MOUTH = {
-  home: { x: -185, y: 140 },
-  heli: { x: 40, y: 150 },   // heli base ke neeche wali lane/tunnel ka mooh
-  air:  { x: 125, y: 140 }   // air base ka chhota hatch (neeche-right)
+  home: artPoint('home', 1300, 1045),  // ramp ke neeche
+  heli: artPoint('heli', 360, 1040),   // road ke neeche
+  air:  artPoint('air', 480, 905)      // saamne wale cliff ke neeche
 };
 const MOUTH_REACH = 45;      // APC mooh ke itne px ke andar aaye tabhi capture shuru
-const HOME_GATE = { x: -185, y: 140 };
+// Home Base: gaadi TANK SPAWN pad par banti hai aur ramp se bahar aati hai (is raaste par collision off)
+const HOME_PAD = artPoint('home', 950, 590);
+const HOME_EXIT = [artPoint('home', 1080, 775), artPoint('home', 1215, 945), artPoint('home', 1330, 1095)];
+const HOME_EXIT_SPEED = 130;
 const HELI_HATCH = { x: 0, y: 0 };
 const HELI_FLIGHT_ALTITUDE = 1.8;
 const HELI_TAKEOFF_SECONDS = 1.45;
 const HELI_EXIT_DISTANCE = 145;
-let heliN = 0;
+let heliN = 0, exitN = 0;
 
 // ---- ped girne ka config ----
 const FALL = {
@@ -652,7 +777,7 @@ const TREES = {
   groves: 550,          // ped ke jhund (forest patches)
   groveMin: 3, groveMax: 8, groveDensity: 0.6,
   cliffDensity: 0.92,   // cliff ke sides pe kitne % jagah ped
-  ringIn: 1.06, ringOut: 1.6   // footprint ellipse ke bahar ring ki seema (1.0 = cliff ka kinara)
+  ringWidth: 140        // cliff ke outline se itne px bahar tak ped ki ring
 };
 (function plantTrees() {
   const put = (c, r) => { if (c >= 0 && r >= 0 && c < N && r < N && grid[gi(c, r)] === 0) grid[gi(c, r)] = 2; };
@@ -675,25 +800,23 @@ const TREES = {
         if (Math.hypot(c - gc, r - gr) < rad && rnd() < TREES.groveDensity && !inClear(c, r)) put(c, r);
   }
 
-  // cliff ring
+  // cliff ring: art ke outline ke bahar. Ped ka dabba art ko chhue to nahi lagate (client use chhupa deta, par wo raasta rokta).
   for (const s of spots) {
     const f = FOOT[s.type] || FOOT.home, mouth = BASE_MOUTH[s.type] || BASE_MOUTH.home;
-    const ox = s.c + 0.5, oy = s.r + 0.5;
-    const mx = ox + mouth.x / TILE, my = oy + mouth.y / TILE;
-    const reachX = Math.ceil(f.rx * TREES.ringOut) + 2, reachY = Math.ceil(f.ry * TREES.ringOut) + 2;
-    for (let r = Math.floor(oy + f.cy - reachY); r <= Math.ceil(oy + f.cy + reachY); r++) {
-      for (let c = Math.floor(ox + f.cx - reachX); c <= Math.ceil(ox + f.cx + reachX); c++) {
-        const x = c + 0.5, y = r + 0.5;
-        const dx = x - (ox + f.cx), dy = y - (oy + f.cy);
-        const d = Math.sqrt((dx / f.rx) ** 2 + (dy / f.ry) ** 2);
-        if (d < TREES.ringIn || d > TREES.ringOut) continue;
-        if (Math.hypot(x - mx, y - my) < 5) continue;                 // mooh ke paas khula
-        if (y > my && Math.abs(x - mx) < 3) continue;                 // mooh ke neeche nikalne ka raasta
-        if (f.lane && y > oy + f.lane.y0 - 0.5 && Math.abs(x - (ox + f.lane.x)) < f.lane.w + 2) continue; // heli lane
-        if (s.type === 'air' && dx < -4 && dy > -4 && dy < 5) continue; // air base runway
-        // andar ki taraf thoda ghana, bahar ki taraf thoda patla
-        const dens = TREES.cliffDensity * (d < (TREES.ringIn + TREES.ringOut) / 2 ? 1 : 0.7);
-        if (rnd() < dens) put(c, r);
+    const ox = (s.c + 0.5) * TILE, oy = (s.r + 0.5) * TILE, pad = Math.ceil(TREES.ringWidth / TILE) + 1;
+    for (let r = Math.floor(s.r + f.cy - f.ry) - pad; r <= Math.ceil(s.r + f.cy + f.ry) + pad; r++) {
+      for (let c = Math.floor(s.c + f.cx - f.rx) - pad; c <= Math.ceil(s.c + f.cx + f.rx) + pad; c++) {
+        const x = (c + 0.5) * TILE - ox, y = (r + 0.5) * TILE - oy;
+        let touches = false;
+        for (const dx of [-30, 0, 30]) for (const dy of [-60, -30, 0, 10]) if (inPoly(x + dx, y + dy, f.pts)) touches = true;
+        if (touches) continue;
+        let d = 1e9;
+        for (let i = 0, j = f.pts.length - 1; i < f.pts.length; j = i++) d = Math.min(d, segDist(x, y, f.pts[j], f.pts[i]));
+        if (d > TREES.ringWidth) continue;
+        if (Math.hypot(x - mouth.x, y - mouth.y) < 190) continue;                     // mooh ke paas khula
+        if (y > mouth.y && Math.abs(x - mouth.x) < 130) continue;                     // mooh ke neeche nikalne ka raasta
+        if (s.type === 'home' && x > mouth.x - 100 && y > mouth.y - 60 && x < mouth.x + 200) continue; // ramp ka nikaas
+        if (rnd() < TREES.cliffDensity * (d < TREES.ringWidth / 2 + 40 ? 1 : 0.7)) put(c, r);
       }
     }
   }
@@ -791,12 +914,8 @@ function packFalls(p, mb) {
 }
 
 // ================= CHALNE LAYAK JAGAH =================
-function inFoot(x, y, ox, oy, f) {
-  const dx = x - (ox + f.cx), dy = y - (oy + f.cy);
-  if (Math.abs(dx) >= f.rx || Math.abs(dy) >= f.ry) return false;
-  if ((dx / f.rx) ** 2 + (dy / f.ry) ** 2 >= 1) return false;
-  if (f.lane && y > oy + f.lane.y0 && Math.abs(x - (ox + f.lane.x)) < f.lane.w) return false;
-  return true;
+function inFoot(x, y, ox, oy, f) {   // x,y,ox,oy tiles mein
+  return inPoly((x - ox) * TILE, (y - oy) * TILE, f.pts);
 }
 
 const blocked = new Uint8Array(STRIDE * STRIDE);
@@ -863,7 +982,7 @@ function wheeledInit(u) {
 }
 function wheeledDrive(u, T, dvx, dvy) {
   if (!u.whInit) wheeledInit(u);
-  const P = APC_PHYS, G = APC_GEO, g = P.gravity, mu = P.mu;
+  const P = WH_PHYS[u.type] || APC_PHYS, G = WH_GEO[u.type] || APC_GEO, g = P.gravity, mu = P.mu;
   const moving = Math.hypot(dvx, dvy) > 1;
   const vWant = Math.hypot(dvx, dvy);
   const hd = moving ? Math.atan2(dvy, dvx) : u.a;
@@ -1157,7 +1276,7 @@ function addNeutralBase(site) {
   const b = {
     id, owner: 0, type: site.type, siteId: site.id, siteType: site.type,
     x: (site.c + 0.5) * TILE, y: (site.r + 0.5) * TILE,
-    hp: BASE.hp, defenseHp: 0, r: site.type === 'heli' ? 70 : site.type === 'air' ? 110 : BASE.r,
+    hp: BASE.hp, defenseHp: 0, r: BASE_R[site.type],
     lv: newBuildLevels(site.type)
   };
   bases[id] = b;
@@ -1385,12 +1504,13 @@ function missileRetarget(m, hash) {
   let best = null, bd = MG.retargetRadius;
   near(hash, m.x, m.y, Math.ceil(MG.retargetRadius / 100), (o) => {
     if (o.owner === m.owner || o.hp <= 0) return;
+    if (m.airOnly && !TYPES[o.type].fly) return; // SAM: sirf air target
     if (players[o.owner] && !players[o.owner].alive) return;
     if (stealthHidden(o, m.owner)) return;
     const d = Math.hypot(o.x - m.x, o.y - m.y);
     if (d < bd) { bd = d; best = { k: 'u', id: o.id, e: o }; }
   });
-  for (const id in bases) {
+  if (!m.airOnly) for (const id in bases) {
     const b = bases[id];
     if (b.owner === m.owner || b.owner === 0 || b.hp <= 0) continue;
     const d = Math.hypot(b.x - m.x, b.y - m.y) - b.r;
@@ -1409,6 +1529,7 @@ function missileDetonate(m, hitE, hash) {
   const R = MG.blastRadius, shooter = units[m.unitId];
   near(hash, m.x, m.y, Math.ceil(R / 100) + 1, (o) => {
     if (o.owner === m.owner || o.hp <= 0) return;
+    if (m.airOnly && !TYPES[o.type].fly) return;
     const To = TYPES[o.type], d = Math.hypot(o.x - m.x, o.y - m.y);
     let dmg = 0;
     if (o === hitE) dmg = MG.damage * (m.mul || 1);
@@ -1418,7 +1539,7 @@ function missileDetonate(m, hitE, hash) {
     if (shooter) { shooter.reveal = shooter.reveal || {}; shooter.reveal[o.owner] = tick + 150; }
     o.reveal = o.reveal || {}; o.reveal[m.owner] = tick + 150;
   });
-  for (const id in bases) {
+  if (!m.airOnly) for (const id in bases) {
     const b = bases[id];
     if (b.owner === m.owner || b.owner === 0) continue;
     const d = Math.hypot(b.x - m.x, b.y - m.y) - b.r;
@@ -1449,10 +1570,10 @@ function stepMissiles(hash) {
       }
       const want = Math.atan2(ty - m.y, tx - m.x);
       const boost = 1 + MG.terminalBoost * clamp(1 - dist / Math.max(MG.terminalDist, 1), 0, 1);
-      const maxTurn = MG.turnRate * boost * DT;
+      const maxTurn = (m.turn || MG.turnRate) * boost * DT;
       m.a = angDiff(m.a + clamp(angDiff(want, m.a), -maxTurn, maxTurn), 0); // direction dynamically target ki taraf
     }
-    m.sp = Math.min(MG.speedMax, m.sp + MG.accel * DT);
+    m.sp = Math.min(m.spMax || MG.speedMax, m.sp + (m.acc || MG.accel) * DT);
     const px = m.x, py = m.y;
     m.x += Math.cos(m.a) * m.sp * DT;
     m.y += Math.sin(m.a) * m.sp * DT;
@@ -1465,9 +1586,10 @@ function stepMissiles(hash) {
       if (e && segDist(e.x, e.y, px, py, m.x, m.y) <= tr + MG.hitRadius) hitE = e;
       if (!hitE) near(hash, m.x, m.y, 1, (o) => {
         if (hitE || o.owner === m.owner || o.hp <= 0) return;
+        if (m.airOnly && !TYPES[o.type].fly) return;
         if (Math.hypot(o.x - m.x, o.y - m.y) < TYPES[o.type].r + MG.hitRadius * 0.5) hitE = o;
       });
-      if (!hitE) for (const id in bases) {
+      if (!hitE && !m.airOnly) for (const id in bases) {
         const b = bases[id];
         if (b.owner !== m.owner && b.owner !== 0 && Math.hypot(b.x - m.x, b.y - m.y) < b.r + MG.hitRadius * 0.5) { hitE = b; break; }
       }
@@ -1563,10 +1685,19 @@ function jetAI(u, hash) {
 
   switch (u.jstate) {
     case JS.TAXI: {
-      u.a = u.ta = rwAng; u.z = 0;
-      u.js = Math.min(J.taxiSpeed, u.js + J.taxiAccel * DT);
-      u.vx = rc * u.js; u.vy = rs * u.js;
-      if (u.jsT >= J.taxiTime) setJState(u, JS.TAKEOFF);
+      u.z = 0;
+      const q = u.taxi && u.taxi[u.ti];
+      if (q) { // apron ke waypoints
+        const dx = q.x - u.x, dy = q.y - u.y, d = Math.hypot(dx, dy);
+        u.js = Math.min(J.taxiSpeed, u.js + J.taxiAccel * DT);
+        u.a += clamp(angDiff(Math.atan2(dy, dx), u.a), -J.taxiTurn * DT * 2, J.taxiTurn * DT * 2); u.ta = u.a;
+        if (d <= u.js * DT) { u.x = q.x; u.y = q.y; u.ti++; u.vx = 0; u.vy = 0; }
+        else { u.vx = dx / d * u.js; u.vy = dy / d * u.js; }
+      } else { // runway start: runway ki disha mein ghoomo, phir takeoff
+        u.js = 0; u.vx = 0; u.vy = 0;
+        u.a += clamp(angDiff(rwAng, u.a), -J.taxiTurn * DT, J.taxiTurn * DT); u.ta = u.a;
+        if (Math.abs(angDiff(rwAng, u.a)) < 0.02) setJState(u, JS.TAKEOFF);
+      }
       break;
     }
     case JS.TAKEOFF: {
@@ -1683,17 +1814,19 @@ function spawnUnit(p, type, fromBaseId) {
   if (!b || b.owner !== p.id || !canProduceAt(b.type, T.at)) return false;
 
   if (T.jet) {
-    // hangar ke paas runway start; runway pe koi aur jet ground pe ho to ruko
-    const px = b.x + JET.runway.sx, py = b.y + JET.runway.sy;          // runway start (hangar ka gate)
-    const hx0 = px - Math.cos(JET.runwayAng) * JET.hangarInset, hy0 = py - Math.sin(JET.runwayAng) * JET.hangarInset; // hangar ke andar
+    // ek base ke hangar/taxiway/runway par ek waqt mein ek hi jet
     for (const id in units) {
       const o = units[id];
-      if (o.jet && o.jstate >= JS.TAXI && o.jstate <= JS.TAKEOFF && Math.hypot(o.x - hx0, o.y - hy0) < JET.spawnGap) return false;
+      if (o.jet && o.jb === b.id && o.jstate >= JS.TAXI && o.jstate <= JS.TAKEOFF) return false;
     }
-    const u = newUnit(p, type, hx0, hy0, JET.runwayAng);
+    const path = JET.taxiPath.map((q) => ({ x: b.x + q.x, y: b.y + q.y }));
+    const px = b.x + JET.runway.sx, py = b.y + JET.runway.sy;          // runway start
+    const first = path[0], next = path[1] || { x: px, y: py };
+    const u = newUnit(p, type, first.x, first.y, Math.atan2(next.y - first.y, next.x - first.x));
     if (!u) return false;
     Object.assign(u, {
       jet: true, js: 0, w: 0, z: 0, turned: 0, jb: b.id, rwx: px, rwy: py,
+      taxi: path.slice(1).concat({ x: px, y: py }), ti: 0,
       hx: clamp(b.x + JET.hold.x, 300, MAPPX - 300), hy: clamp(b.y + JET.hold.y, 300, MAPPX - 300),
       jt: null, pending: null, pendingTarget: null, passN: 0, passShots: 0, repoSide: 1, nextPassTick: 0
     });
@@ -1716,34 +1849,39 @@ function spawnUnit(p, type, fromBaseId) {
     return true;
   }
 
-  const gx = b.x + HOME_GATE.x, gy = b.y + HOME_GATE.y;
-  const spacing = T.r * 2 + 10;
-
-  for (let k = 0; k < 18; k++) {
-    const x = gx + (k % 3 - 1) * 8;
-    const y = gy + k * spacing;
-    if (!freeAt(x, y, T.r)) continue;
-
-    let busy = false;
-    for (const id in units) {
-      const o = units[id];
-      if (!TYPES[o.type].fly && Math.hypot(o.x - x, o.y - y) < T.r + TYPES[o.type].r + 6) {
-        busy = true;
-        break;
-      }
-    }
-    if (busy) continue;
-
-    const u = newUnit(p, type, x, y, Math.PI / 2);
-    if (!u) return false;
-    u.tx = x + (k % 3 - 1) * 22;
-    u.ty = y + 78;
-    u.move = true;
-    u.spawnExit = true;
-    return true;
+  // TANK SPAWN pad khali ho tabhi agli gaadi
+  const x = b.x + HOME_PAD.x, y = b.y + HOME_PAD.y;
+  for (const id in units) {
+    const o = units[id];
+    if (!TYPES[o.type].fly && Math.hypot(o.x - x, o.y - y) < T.r + TYPES[o.type].r + 20) return false;
   }
+  const path = HOME_EXIT.map((q) => ({ x: b.x + q.x, y: b.y + q.y }));
+  const u = newUnit(p, type, x, y, Math.atan2(path[0].y - y, path[0].x - x));
+  if (!u) return false;
+  const out = path[path.length - 1], n = exitN++ % 6;
+  u.exitPath = path; u.exitI = 0;
+  // bahar aane ke baad parking point (khali jagah)
+  const px = out.x + ((n % 3) - 1) * 55, py = out.y + 50 + Math.floor(n / 3) * 55;
+  u.tx = freeAt(px, py, T.r) ? px : out.x;
+  u.ty = freeAt(px, py, T.r) ? py : out.y;
+  u.move = true;
+  return true;
+}
 
-  return false;
+// Base ke andar se ramp tak scripted drive: footprint blocked hai isliye yahan AI/collision nahi chalta
+function stepExit(u) {
+  const q = u.exitPath[u.exitI], dx = q.x - u.x, dy = q.y - u.y, d = Math.hypot(dx, dy);
+  const sp = Math.min(HOME_EXIT_SPEED, TYPES[u.type].speed), stepLen = sp * DT;
+  const a = Math.atan2(dy, dx), turn = (TYPES[u.type].turn || 4) * DT;
+  u.a += clamp(angDiff(a, u.a), -turn, turn);
+  u.ta = u.a; u.cd -= DT;
+  if (d <= stepLen) {
+    u.x = q.x; u.y = q.y;
+    if (++u.exitI >= u.exitPath.length) { u.exitPath = null; u.vx = 0; u.vy = 0; u.dvx = 0; u.dvy = 0; resetNav(u); return; }
+  } else {
+    u.x += dx / d * stepLen; u.y += dy / d * stepLen;
+  }
+  u.vx = dx / (d || 1) * sp; u.vy = dy / (d || 1) * sp; u.dvx = u.vx; u.dvy = u.vy;
 }
 
 function orderCapture(u, b) {
@@ -1809,7 +1947,7 @@ function mergeUnitGroups(p, ids, targetId) {
   }
 
   if (count > maxMembersForType(target.type)) {
-    note(p, target.type === 'mi24' ? 'Mi 24 Hind group maximum is 3 helicopters.' : 'Group size limit reached.');
+    note(p, target.type === 'mi24' ? 'Mi 24 Hind group maximum is 3 helicopters.' : target.type === 'prachand' ? 'HAL Prachand group maximum is ' + maxMembersForType('prachand') + ' helicopters.' : 'Group size limit reached.');
     return false;
   }
   // merge: jo units dusre group se aaye wo ab "last added" hain (apne purane order mein, target group ke sabhi members ke baad)
@@ -1839,7 +1977,7 @@ function createPlayer(ws, opts) {
   const base = {
     id: nextId++, owner: id, type: 'home',
     x: (sp.c + 0.5) * TILE, y: (sp.r + 0.5) * TILE,
-    hp: BASE.hp, defenseHp: BASE.defenseHp, r: BASE.r,
+    hp: BASE.hp, defenseHp: BASE.defenseHp, r: BASE_R.home,
     lv: newBuildLevels('home')
   };
   bases[base.id] = base;
@@ -1847,7 +1985,7 @@ function createPlayer(ws, opts) {
 
   const p = {
     id, ws, slot, color: 'hsl(' + (id * 67 % 360) + ',80%,55%)',
-    res: { ...ECON.startRes }, titanium: ECON.startTitanium, queue: [], alive: true,
+    name: 'PLAYER' + id, res: { ...ECON.startRes }, titanium: ECON.startTitanium, queue: [], alive: true,
     baseId: base.id, baseIds: [base.id], known: new Map(), tc: 0, rl: CMD_RATE.cap, rlT: Date.now(), rlDrops: 0
   };
   players[id] = p;
@@ -2035,6 +2173,26 @@ function handleCommand(p, d) {
       if (TYPES[u.type].fly) { u.vx = 0; u.vy = 0; } // ground units brake lagakar rukte hain
       resetNav(u);
     });
+  } else if (d.type === 'name') {
+    const nm = String(security.sanitizeChat(d.text, 14) || '').replace(/[^A-Za-z0-9_]/g, '').toUpperCase().slice(0, 14);
+    if (nm) p.name = nm;
+  } else if (d.type === 'accel') {
+    const b = bases[Number(d.baseId)];
+    if (!p.alive || !b || b.owner !== id || !b.lv) return;
+    if (d.res === 'cancel') { b.accel = null; note(p, 'Production boost cancel ho gaya.'); return; }
+    const rk = String(d.res), hrs = Number(d.hours);
+    if (!RES_KEYS.includes(rk) || !ACCEL.costs[hrs]) return;
+    const today = Math.floor(Date.now() / 86400000);
+    const free = hrs === 1 && rk === 'steel' && p.freeSteelDay !== today;
+    const cost = ACCEL.costs[hrs][rk];
+    if (!free) {
+      if (p.titanium < cost) { note(p, 'Gold kam hai: ' + cost + ' Gold chahiye.'); return; }
+      p.titanium -= cost;
+    } else p.freeSteelDay = today;
+    const nowMs = Date.now(), add = hrs * 3600000;
+    if (b.accel && b.accel.res === rk && b.accel.owner === id && b.accel.until > nowMs) b.accel.until += add;
+    else b.accel = { res: rk, until: nowMs + add, owner: id };
+    note(p, rk + ' ' + ACCEL.mult + 'x boost ' + hrs + ' hour ke liye chalu.');
   } else if (d.type === 'chat') {
     const text = security.sanitizeChat(d.text, 120); // strips control/bidi/zero-width chars, < >, and links (phishing)
     if (!text || tick < (p.chatAt || 0)) return;
@@ -2068,6 +2226,7 @@ function handleCommand(p, d) {
 
     if (p.queue.filter((x) => x.baseId === productionBase.id).length >= BASE.maxQueue) return;
     if (!canAllocateUnitGroup(p.id, d.unitType)) return;
+    if (militaryUsed(p) + (T.mil || 0) > MIL_CAP) { note(p, 'Military limit full (' + MIL_CAP + ').'); return; }
 
     spend(p, T.res);
     p.queue.push({ type: d.unitType, left: T.time, at, baseId: productionBase.id });
@@ -2091,7 +2250,7 @@ wss.on('connection', (ws, req) => {
     type: 'hello', id, tile: TILE, stride: STRIDE, size: N, mini: miniB64, miniK: MINI_K, chunk: CS, spawn: { x: base.x, y: base.y },
     fields: FIELDS, types: TYPES, baseHp: BASE.hp, baseDefenseHp: BASE.defenseHp,
     baseVision: BASE.vision, fog: FOG.on, mapType: MAP_TYPE, rivers: riverBands, riverC: riverCenters, riverHalf: RIVER_HALF,
-    jetStates: JS_NAMES,
+    jetStates: JS_NAMES, mapId: MAP_ID, milCap: MIL_CAP, accelCfg: ACCEL,
     stealthCfg: STEALTH,
     buildCfg: { kinds: BUILD.kinds, maxLevel: BUILD.maxLevel, costs: Array.from({ length: BUILD.maxLevel }, (_, i) => BUILD.cost(i)) },
     resKeys: RES_KEYS,
@@ -2326,6 +2485,37 @@ function leadAngle(T, u, t) {
   return Math.atan2(dy + vy * tt, dx + vx * tt);
 }
 
+// ---- S-400 SAM: launcher elevation (u.el 0..1) + missile queue ----
+// fireSam() har tick 'samReq' lagata hai jab target range mein ho. Gaadi khadi ho + request ho => launcher uthta hai (raiseSec). el==1 par hi missile nikalte hain.
+// Request band (ya move order) => lowerDelay ke baad launcher wapas lett jaata hai (lowerSec). Launcher uthne ke dauran gaadi hil nahi sakti (ai() dv=0 karta hai).
+function samLaunchOne(u, T, tg) {
+  if (missiles.length >= MG.maxActive) return;
+  const t = tg.k === 'b' ? bases[tg.id] : units[tg.id];
+  if (!t || t.owner === u.owner || t.hp <= 0) { u.sq = 0; return; }
+  const side = (u.sn = (u.sn || 0) + 1) & 1 ? 1 : -1, c = Math.cos(u.a), s = Math.sin(u.a);
+  const mx = u.x + c * T.muzzleFwd - s * side * 4, my = u.y + s * T.muzzleFwd + c * side * 4;
+  const a = Math.atan2(t.y - my, t.x - mx);
+  missiles.push({ id: ++missileSeq, x: mx, y: my, a, sp: T.samSpeed0, spMax: T.samSpeedMax, acc: T.samAccel, turn: T.samTurn, z: T.samZ, owner: u.owner, unitId: u.id, tk: 'u', tid: t.id, life: T.samLife, age: 0, mul: T.samMul, airOnly: true });
+  u.reveal = u.reveal || {}; u.reveal[t.owner] = tick + 150;
+  t.reveal = t.reveal || {}; t.reveal[u.owner] = tick + 150;
+  u.lastShot = tick;
+  ev('mf', Math.round(mx), Math.round(my), Math.round(T.samZ * 10), Math.round(a * 100));
+}
+function samStep(u, T) {
+  if (u.el == null) { u.el = 0; u.sq = 0; u.sqt = 0; }
+  if (u.move) u.samReq = -99999;                                   // move order => launcher pehle neeche
+  const idle = (tick - (u.samReq || -99999)) * DT, want = idle < 0.4;
+  const still = Math.hypot(u.vx || 0, u.vy || 0) < T.samStill;
+  if (want && still) u.el = Math.min(1, u.el + DT / T.raiseSec);
+  else if (idle > T.lowerDelay || !still || u.move) u.el = Math.max(0, u.el - DT / T.lowerSec);
+  if (u.el < 0.999) { if (u.sq > 0 && u.el < 0.9) u.sq = 0; return; }  // launcher poora khada nahi => salvo ruk/cancel
+  if (u.sq > 0) {
+    u.sqt -= DT;
+    if (u.sqt <= 0) { samLaunchOne(u, T, u.rtg); u.sq--; u.sqt = T.salvoGap; }
+  }
+}
+const elOf = (u) => (TYPES[u.type].sam ? Math.round((u.el || 0) * 100) / 100 : 0);
+
 function ai(u, hash) {
   const T = TYPES[u.type];
   let dvx = 0, dvy = 0, aim = null, turretAim = null;
@@ -2342,6 +2532,26 @@ function ai(u, hash) {
 
   const nav = (tx, ty) => T.fly ? { x: tx, y: ty, final: true } : navigate(u, tx, ty);
   u.cd -= DT;
+  if (T.sam) samStep(u, T);
+  if (T.rocket && (u.rq || 0) > 0) { // salvo: ek-ek rocket, turret ki current direction mein (lead point par ghoomta hai)
+    u.rqt -= DT;
+    if (u.rqt <= 0) {
+      const tg = u.rtg, t = tg && (tg.k === 'b' ? bases[tg.id] : units[tg.id]);
+      if (!t || t.owner === u.owner) u.rq = 0;
+      else {
+        const wh = Number.isFinite(u.ta) ? u.ta : u.a, side = u.rn & 1 ? 1 : -1, ca0 = Math.cos(wh), sa0 = Math.sin(wh);
+        const h = wh + (Math.random() - 0.5) * 2 * (T.spread || 0), c = Math.cos(h), s = Math.sin(h);
+        const mx = u.x + ca0 * T.muzzle - sa0 * side * 9, my = u.y + sa0 * T.muzzle + ca0 * side * 9;
+        shells.push({
+          x: mx, y: my, ox: mx, oy: my, vx: c * T.shellSpeed, vy: s * T.shellSpeed,
+          life: (T.range * 1.35) / T.shellSpeed, owner: u.owner, unitId: u.id, dmg: T.dmg, mode: 0, fx: 3, ty: u.type, nk: 1,
+          sp: T.shellSpeed, d0: Math.max(1, Math.hypot(t.x - mx, t.y - my)), tl: (TYPES[t.type] && TYPES[t.type].visualLift) || (TYPES[t.type] && TYPES[t.type].fly ? 50 : 18)
+        });
+        ev('f', Math.round(u.x), Math.round(u.y), u.type, Math.round(wh * 100), u.id, u.rn);
+        u.lastShot = tick; u.rn++; u.rq--; u.rqt = T.rocketGap || 0.1;
+      }
+    }
+  }
   if (T.burst) { // AA tank: reload timer chalta hai; kuch der fire na ho to burst counter reset
     if ((u.rl || 0) > 0) u.rl = Math.max(0, u.rl - DT);
     else if ((u.bt || 0) > 0 && (tick - (u.lastShot || 0)) * DT > 1.5) u.bt = 0;
@@ -2369,7 +2579,25 @@ function ai(u, hash) {
     if (u.bt >= T.burst) { u.bt = 0; u.rl = T.reload; }
     ev('f', Math.round(u.x), Math.round(u.y), u.type, Math.round(wh * 100), u.id, u.side);
   };
+  // Rocket Launcher: volley shuru (turret target par aligned + reload khatam), rockets neeche salvo queue se rocketGap par nikalte hain
+  const fireRocketVolley = (t, aimAng) => {
+    const wh = Number.isFinite(u.ta) ? u.ta : u.a;
+    if (u.cd > 0 || (u.rq || 0) > 0 || Math.abs(angDiff(aimAng, wh)) >= (T.fireTol || 0.06)) return;
+    u.rq = T.salvo || 6; u.rqt = 0; u.rn = 0; u.rtg = { k: units[t.id] === t ? 'u' : 'b', id: t.id };
+    u.cd = T.cd;
+    u.reveal = u.reveal || {}; u.reveal[t.owner] = tick + 200;
+    t.reveal = t.reveal || {}; t.reveal[u.owner] = tick + 200;
+  };
+  // S-400: target range mein => launcher uthao (samReq). Poora uth jaye + reload khatam => salvo queue (samStep missile nikalta hai). Aim angle ki zarurat nahi (vertical launch).
+  const fireSam = (t) => {
+    u.samReq = tick;
+    if (u.el < 0.999 || u.cd > 0 || (u.sq || 0) > 0) return;
+    u.sq = T.salvo || 2; u.sqt = 0; u.rtg = { k: units[t.id] === t ? 'u' : 'b', id: t.id };
+    u.cd = T.cd;
+  };
   const fireAt = (t, aimAng) => {
+    if (T.sam) return fireSam(t);
+    if (T.rocket) return fireRocketVolley(t, aimAng);
     if (T.burst) return fireBurst(t, aimAng);
     const weaponHeading = T.turret ? (Number.isFinite(u.ta) ? u.ta : u.a) : u.a;
     if (u.cd > 0 || Math.abs(angDiff(aimAng, weaponHeading)) >= (T.fireTol || 0.15)) return;
@@ -2509,6 +2737,7 @@ function ai(u, hash) {
     if (best) { u.target = best; u.auto = true; }
   }
 
+  if (T.sam && (u.el || 0) > 0.02) { dvx = 0; dvy = 0; } // launcher khada hai: pehle neeche, phir chalna
   if (u.fHold && !T.fly) { dvx = 0; dvy = 0; } // group abhi jagah par ghoom raha hai: sab ghoomne ke baad hi chalenge
   if (T.fly && u.z < HELI_FLIGHT_ALTITUDE) {
     dvx = 0;
@@ -2635,7 +2864,7 @@ const cgHead = [new Int32Array(CGN * CGN).fill(-1), new Int32Array(CGN * CGN).fi
 let cgNext = new Int32Array(2048), cgCell = new Int32Array(2048), cgArr = [];
 function collideAll(list) {
   cgArr.length = 0;
-  for (const u of list) if (!TYPES[u.type].jet) cgArr.push(u);
+  for (const u of list) if (!TYPES[u.type].jet && !u.exitPath) cgArr.push(u);
   const n = cgArr.length;
   if (cgNext.length < n) { cgNext = new Int32Array(n * 2); cgCell = new Int32Array(n * 2); }
   const used = [[], []];
@@ -2753,9 +2982,14 @@ function step() {
     const p = players[pid];
     if (!p.alive) continue;
     const owned = ownedBases(p.id);
+    const nowMs = Date.now();
     for (const ob of owned) {
       if (!ob.lv) continue;
-      ob.lv.forEach((lvl, i) => { p.res[BUILD.kinds[i]] += (ECON.baseRate + ECON.perLevel * lvl) * DT; });
+      if (ob.accel && ob.accel.until <= nowMs) ob.accel = null;
+      ob.lv.forEach((lvl, i) => {
+        const k = BUILD.kinds[i], mul = (ob.accel && ob.accel.res === k && ob.accel.owner === p.id) ? ACCEL.mult : 1;
+        p.res[k] += (ECON.baseRate + ECON.perLevel * lvl) * DT * mul;
+      });
     }
 
     for (const q of [...p.queue]) {
@@ -2794,12 +3028,12 @@ function step() {
     if (u.z >= HELI_FLIGHT_ALTITUDE) { u.airborne = true; u.takeoff = false; }
   }
 
-  for (const u of list) { if (TYPES[u.type].jet) jetAI(u, hash); else ai(u, hash); }
+  for (const u of list) { if (u.exitPath) stepExit(u); else if (TYPES[u.type].jet) jetAI(u, hash); else ai(u, hash); }
 
   const liveList = Object.values(units), liveHash = buildHash(liveList);
   collideAll(liveList);
   for (const u of liveList) fellTrees(u);
-  for (const u of liveList) integrate(u);
+  for (const u of liveList) if (!u.exitPath) integrate(u);
 
   if (tick % 2 === 0) animateTrees();
 
@@ -2843,7 +3077,7 @@ function step() {
       }
     }
 
-    if (hit) { if (s.fx) ev('h', Math.round(s.x), Math.round(s.y), s.fx === 2 ? (s.tl || 50) : 0, s.ty); else ev('h', Math.round(s.x), Math.round(s.y)); }
+    if (hit) { if (s.fx) ev('h', Math.round(s.x), Math.round(s.y), s.fx === 2 || s.fx === 3 ? (s.tl || 50) : 0, s.ty); else ev('h', Math.round(s.x), Math.round(s.y)); }
     if (hit || s.life <= 0) shells.splice(i, 1);
   }
 
@@ -2928,7 +3162,8 @@ function broadcast() {
     Math.round((u.vx || 0) * 10) / 10, Math.round((u.vy || 0) * 10) / 10,
     u.jstate || 0, u.passN || 0, u.st || 0,
     bsOf(u), // AA tank: -reload baaki (0..-1) | +burst use hua (0..1)
-    whOf(u) // wheeled (APC): [steer*1000, yaw*100, slip*100, pitch*1000, roll*1000, reverse] | 0
+    whOf(u), // wheeled (APC): [steer*1000, yaw*100, slip*100, pitch*1000, roll*1000, reverse] | 0
+    elOf(u) // S-400: launcher elevation 0..1 (0 = laita hua, 1 = 90 deg)
   ]);
 
   const bl = Object.values(bases);
@@ -2942,9 +3177,9 @@ function broadcast() {
   const mrow = {};
   for (const b of bl) mrow[b.id] = JSON.stringify({ id: b.id, owner: b.owner, type: b.type || 'home', x: b.x, y: b.y });
 
-  const pl = JSON.stringify(Object.values(players).map((p) => ({ id: p.id, color: p.color, alive: p.alive })));
-  const sr = shells.map((s) => s.fx === 2
-    ? [Math.round(s.x), Math.round(s.y), Math.round(Math.atan2(s.vy, s.vx) * 100), 2, s.sp, Math.round(Math.min(1, Math.hypot(s.x - s.ox, s.y - s.oy) / s.d0) * 100) / 100, s.tl, Math.round(s.d0)]
+  const pl = JSON.stringify(Object.values(players).map((p) => ({ id: p.id, color: p.color, alive: p.alive, name: p.name })));
+  const sr = shells.map((s) => (s.fx === 2 || s.fx === 3)
+    ? [Math.round(s.x), Math.round(s.y), Math.round(Math.atan2(s.vy, s.vx) * 100), s.fx, s.sp, Math.round(Math.min(1, Math.hypot(s.x - s.ox, s.y - s.oy) / s.d0) * 100) / 100, s.tl, Math.round(s.d0)]
     : [Math.round(s.x), Math.round(s.y), Math.round(Math.atan2(s.vy, s.vx) * 100), s.fx ? 1 : 0]);
   const mr = missiles.map((m) => [m.id, Math.round(m.x), Math.round(m.y), Math.round(m.a * 100), Math.round(m.sp), Math.round((m.z || 0) * 10), m.owner]);
 
@@ -3024,7 +3259,10 @@ function broadcast() {
       titanium: Math.floor(p.titanium),
       queue: p.queue.map((q) => ({ type: q.type, left: Math.ceil(q.left), at: q.at, baseId: q.baseId })),
       groupCount: groups.size, groupLimit: groupLimitFor(p.id),
-      baseCount: ownedBases(p.id).length
+      baseCount: ownedBases(p.id).length,
+      mil: militaryUsed(p), milCap: MIL_CAP,
+      freeSteel: p.freeSteelDay !== Math.floor(Date.now() / 86400000),
+      accel: ownedBases(p.id).filter((b) => b.accel && b.accel.until > Date.now()).map((b) => ({ baseId: b.id, res: b.accel.res, left: Math.ceil((b.accel.until - Date.now()) / 1000) }))
     });
 
     // `bases` remains fog-filtered for world rendering and interaction.

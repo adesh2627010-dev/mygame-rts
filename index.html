@@ -7,7 +7,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #14201a; overflow: hidden; font-family: Verdana, sans-serif; touch-action: none; }
   canvas { display: block; touch-action: none; }
-  #hud { position: fixed; top: 8px; left: 10px; color: #e8f0e0; font-size: 13px; line-height: 1.5; background: rgba(0,0,0,.55); padding: 8px 12px; border-radius: 4px; pointer-events: none; }
+  #hud { position: fixed; top: 46px; left: 10px; color: #e8f0e0; font-size: 13px; line-height: 1.5; background: rgba(0,0,0,.55); padding: 8px 12px; border-radius: 4px; pointer-events: none; }
   #panel { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
   #panel button { font: 15px Verdana; padding: 12px 16px; border: 0; border-radius: 6px; background: #2f6f4f; color: #fff; }
   #panel button:active { background: #3f9f6f; }
@@ -25,6 +25,30 @@
   #helpModal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.6); z-index: 10; }
   #helpModal .box { background: #18271f; color: #e8f0e0; max-width: 460px; width: 88%; max-height: 80%; overflow: auto; padding: 16px 18px; border-radius: 10px; font-size: 14px; line-height: 1.55; }
   #helpModal h3 { margin: 0 0 8px; }
+  #resbar { position: fixed; top: 0; left: 50%; transform: translateX(-50%); display: flex; background: linear-gradient(#2c2845,#14121f); border: 1px solid #6b5f9a; border-top: 0; border-radius: 0 0 8px 8px; z-index: 5; pointer-events: none; font-family: 'Trebuchet MS', Verdana, sans-serif; }
+  #resbar .c { padding: 3px 12px; text-align: center; min-width: 64px; }
+  #resbar .v { font-size: 15px; font-weight: bold; color: #fff; line-height: 1.15; }
+  #resbar .l { font-size: 10px; }
+  #topbtns { position: fixed; top: 6px; right: 8px; display: flex; gap: 6px; z-index: 6; }
+  #topbtns button, #topbtns #helpBtn { position: static; font: 12px Verdana; text-transform: uppercase; padding: 8px 12px; border: 0; border-radius: 3px; background: #3d3fc4; color: #fff; cursor: pointer; }
+  #unitinfo { position: fixed; display: none; z-index: 7; width: 390px; background: rgba(38,50,32,.94); border: 1px solid #99a; color: #e8f0e0; font: 12px Verdana; pointer-events: none; }
+  #unitinfo .st { display: grid; grid-template-columns: repeat(8, 1fr); text-align: center; background: rgba(0,0,0,.45); padding: 4px 2px; }
+  #unitinfo .st b { display: block; font-size: 15px; color: #fff; }
+  #unitinfo .st span { font-size: 9px; color: #e0c070; }
+  #unitinfo .nm { padding: 6px 8px 2px; font-size: 15px; font-weight: bold; }
+  #unitinfo .ds { padding: 0 8px 6px; color: #d0d8c8; }
+  #unitinfo .ft { display: flex; justify-content: space-between; align-items: flex-end; padding: 4px 8px 6px; background: rgba(0,0,0,.35); }
+  #unitinfo .cs { text-align: right; }
+  #accelModal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,20,32,.85); z-index: 11; color: #e8f0f8; font-family: Verdana, sans-serif; }
+  #accelModal .box { text-align: center; max-width: 740px; padding: 16px; }
+  #accelModal .ttl { font-weight: bold; font-size: 15px; margin-bottom: 14px; }
+  #accelModal .sub { margin-bottom: 12px; font-size: 14px; }
+  #accelModal .row { display: flex; justify-content: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+  #accelModal button { background: #3d3fc4; color: #fff; border: 0; padding: 8px 12px; font: 13px Verdana; border-radius: 3px; cursor: pointer; }
+  #accelModal button:disabled { background: #3a3a55; color: #888; cursor: default; }
+  #accelModal button.free { background: #3d7a45; }
+  #accelModal button small { display: block; font-size: 12px; }
+  #accelModal .act { margin: 10px 0; color: #9ff09f; font-size: 13px; }
   #helpModal ul { margin: 0; padding-left: 18px; }
   #helpModal button { margin-top: 12px; font: 14px Verdana; padding: 10px 18px; border: 0; border-radius: 6px; background: #2f6f4f; color: #fff; }
 </style>
@@ -41,7 +65,7 @@
 </style>
 <div id="loading"><div class="title">LOADING</div><div class="bar"><div class="fill" id="loadFill"></div></div><div class="txt" id="loadTxt">Connecting...</div></div>
 <canvas id="canvas"></canvas>
-<div id="hud"></div>
+<div id="hud"></div><div id="resbar"></div><div id="topbtns"></div><div id="unitinfo"></div><div id="accelModal"></div>
 <canvas id="mm" width="280" height="140"></canvas>
 <div id="panel"></div>
 <div id="basemenu"></div>
@@ -52,7 +76,7 @@
   <ul>
     <li>Apne <b>Home, Heli ya Air Base</b> ke upar cursor le jao (mobile pe base pe tap karo): us base ka production menu khulta hai. Tank aur scout Home Base se, helicopter sirf Heli Base se, jet sirf Air Base se bante hain.</li>
     <li><b>Neutral bases</b> map par har 5 second mein naye random locations par spawn ho sakte hain (maximum 30 Heli Bases + 40 normal bases + 20 Air Bases). Minimap par N = normal/Heli, A = Air Base. APC se neutral base capture karo; captured enemy base ke liye defence strip khatam, HP 35% ya kam aur 420 px ke andar defending fighting unit nahi hona chahiye. Capture complete hone mein 4.5 seconds lagte hain; APC consume ho jata hai.</li>
-    <li><b>Helicopter</b> sirf Heli Base se train hota hai (Air Base se sirf jet). APC base ke mooh (entrance) tak jaata hai aur wahin capture hota hai. Heli Base ke menu se helicopter train karo; helicopter garage/hatch se uthkar bahar udta hai.</li>
+    <li><b>Helicopter</b> sirf Heli Base se train hota hai (Air Base se sirf jet). APC base ke mooh (entrance) tak jaata hai aur wahin capture hota hai. Heli Base ke menu se helicopter train karo; helicopter beech wale H pad se uthkar bahar udta hai. Tank/gaadi Home Base ke TANK SPAWN pad par banti hai aur ramp se bahar aati hai.</li>
     <li>Helicopter pahaad, paani aur ped sab ke upar se ud sakta hai. Nadiyon par animated paani, banks aur bridges dikhte hain; ground units bridge se cross kar sakte hain.</li>
     <li><b>Mi 24 Hind</b> sirf Heli Base se train hota hai. Yeh BO105A se bada, mehnga aur zyada powerful attack helicopter hai; iska group maximum 3 units ka hota hai.</li>
     <li><b>Box selection</b> (desktop jaisa): <b>Mouse</b> - right button dabake rakho aur ghumao, chhodte hi box ke andar ke apne units select ho jaate hain (Shift = purani selection mein add). Chhota right-click pehle jaisa move/attack order hai. <b>Touch</b> - double-tap karo aur dusre tap par ungli rakhe rakhe slide karo. Left-drag / ek ungli ka slide camera ghumata hai.</li>
@@ -64,8 +88,11 @@
     <li><b>Jet Fighter</b> aur <b>F-16 Falcon</b> (dono) sirf Air Base se train hote hain (Concrete/Steel/Aluminium se). Jet hangar se nikal kar runway pe taxi karta hai, takeoff karke height leta hai aur idle mein medium circle mein udta rehta hai (kabhi hover nahi). Enemy par right-click/tap = attack pass (CRUISE → ATTACK_PASS → REPOSITION → ATTACK_PASS), target khatam ya pass limit (4) hone par wapas holding circle. Jet ab <b>homing missile</b> fire karta hai (JSON: assets/missile/missile_fx.json).</li>
     <li><b>Stealth Jet</b> (flying-wing, Air Base se train) <b>cloak</b> mein udta hai: takeoff/climb ke baad enemy ko nahi dikhta aur enemy units/jets/missiles use auto-target nahi kar paate. Cloak tab tootta hai jab wo <b>fire kare ya hit ho</b> (~5s), jab enemy <b>detector</b> paas ho (Scout/Heli/Jet ~45% vision radius, enemy base radar ~320px) ya koi enemy 90px ke andar aa jaye. Pehli cloaked volley (<b>ambush</b>) 1.6x damage. Behaviour: detector se bachke approach, 1 strike pass, door nikal ke re-cloak, doosri taraf se dobara strike (command pe max 2 pass); auto-engage pehle detector/air threat chunta hai. HP kam (150) = glass cannon. Apna jet <b>CLOAKED</b>/<b>EXPOSED</b> label ke saath dikhta hai.</li>
     <li><b>APC (Ural 6x6)</b> ab apc.glb se bana hai (JSON: assets/units/apc/apc.json): 144-frame isometric sprite (2.5&deg; step), 6 tyre alag se ghoomte hain, aage ke 2 tyre steer hote hain. Server par real vehicle physics hai: har tyre ka grip/slip, brake par nose dive, mod par body roll, speed ke hisaab se steering limit, aur peeche ka target ho to reverse (3-point-turn). Numbers apc.json ke "physics" section mein (server restart).</li>
+    <li><b>S-400 (SAM, 8x8 truck)</b> S_400.glb se bana hai (JSON: assets/units/s400/s400.json): 144-frame isometric sprite (2.5&deg; step), <b>8 tyre alag se ghoomte hain</b> (aage ke 4 tyre steer), real vehicle physics. Air target range mein aate hi gaadi rukti hai, <b>launcher 90&deg; uthta hai</b> aur tabhi homing missiles fire hote hain (sirf air units par); vision 1300 = sabse zyada.</li>
     <li><b>Tank</b> ab turret ki nok se muzzle blast + smoke, jalti fire shell, hit explosion aur death blast dikhata hai; destroy hone ke baad explosion ke baad tank scrap pile (malba) ban jata hai, fire sound ke saath (JSON: assets/tank/tank_fx.json). APC fire nahi karta, isliye usme ye effects nahi.</li>
     <li><b>Tank turret:</b> tank tank.glb se bane 144-frame sprites (2.5 deg step) ka hai aur hull/turret alag ghoomte hain (JSON: assets/units/tank/tank.json). Enemy par attack order do to turret pehle us direction mein point karta hai, barrel aligned hone par hi fire hota hai. Target na ho to turret kuch der (default 2.5s) wahin rukta hai, phir dheere dheere wapas aage aa jata hai. Speed/delay tank.json ke "gameplay" section me badlo (server restart).</li>
+    <li><b>Rocket Launcher</b> rocket_launcher.glb se bana hai (JSON: assets/units/rocketlauncher/rocketlauncher.json): hull aur launcher-turret alag 144-frame atlas (2.5&deg; step, isometric). Turret <b>har direction mein</b> ghoomta hai aur <b>ground, air (heli/jet) aur base &mdash; kisi bhi unit ko</b> maar sakta hai. Enemy par right-click/tap karo: turret us taraf mudta hai, phir rockets ki volley (6 rockets) dono rails se nikalti hai, phir reload. Home Base se train hota hai. Numbers JSON ke &quot;gameplay&quot; section mein (server restart).</li>
+    <li><b>HAL Prachand</b> (Heli Base se train hota hai) Prachand.glb se bana hai (JSON: assets/units/prachand/prachand.json): 144-frame isometric sprite (2.5&deg; step), <b>main rotor (4 blade) aur tail rotor (4 blade) dono alag se ghoomte hain</b>, aur direction ke hisaab se ground shadow. Light attack helicopter: Mi 24 se halka, tez aur fast-firing.</li>
     <li><b>Anti-Air Tank</b> ab anti_air_tank.glb se bana hai (JSON: assets/units/aatank/aatank.json): hull, turret aur radar alag 144-frame atlas hain. <b>Radar lagatar ghoomta rehta hai</b>, turret air target (heli/jet) ki taraf ghoomta hai aur target ki speed ke hisaab se <b>aage ka point</b> maarta hai. Do barrel se baari-baari tracer goliyan nikalti hain, <b>10 sec lagatar fire</b> ke baad <b>2 sec reload</b> (tank ke upar peeli bar = burst bacha, narangi = reload). Range lambi hai (14 tiles), isliye door se bhi fire karta hai. Ye sirf air units par fire karta hai.</li>
     <li><b>Keys:</b> Enter = multiplayer chat; Home = all units select; End = selected units stop; PageUp = apne units minimap par flash; PageDown = cursor coordinates chat mein; F11 = fullscreen; Esc = selection hatao. WASD / arrow keys = camera.</li>
     <li>Drag ya WASD/arrow = camera. Minimap pe tap = wahan jao. Minimap pe <b>H</b> = tumhara owned base.</li>
@@ -181,7 +208,7 @@ async function onMsg(m) {
   if (t === CFG.P.chat) { pushChat(m); return; }
   if (t === "chunks") { if (grid && m.c) applyChunks(m.c); return; }
   if (t === CFG.P.hello) {
-    closeMenu(); ready = false; pendingTrees = []; myId = m.id; tile = m.tile; stride = m.stride; size = m.size; types = m.types; mapType = m.mapType || "basic"; riverBands = m.rivers || []; riverHalf = m.riverHalf || 1.3; riverC = m.riverC || riverBands.map(b => b.map(v => v + 0.5));
+    closeMenu(); ready = false; pendingTrees = []; myId = m.id; mapId = m.mapId || ""; milCap = m.milCap || 1000; accelCfg = m.accelCfg || null; sendMyName(); tile = m.tile; stride = m.stride; size = m.size; types = m.types; mapType = m.mapType || "basic"; riverBands = m.rivers || []; riverHalf = m.riverHalf || 1.3; riverC = m.riverC || riverBands.map(b => b.map(v => v + 0.5));
     buildCfg = m.buildCfg || buildCfg; fields = m.fields; jetStateNames = m.jetStates || []; jetCfg = m.jetCfg || null; MCFG = mergeMissileCfg(m.missileCfg); resetMissiles(); TCFG = mergeTankCfg(m.tankCfg); resetTankFx(); baseHp = m.baseHp; baseDefenseHp = m.baseDefenseHp || 180; units = {}; bases = {}; minimapBases = []; selected.clear(); camReady = false;
     fogOn = !!m.fog; baseVision = m.baseVision || 500; FN = Math.ceil(size / FR);
     explored = new Uint8Array(FN * FN); visibleG = new Uint8Array(FN * FN); memBases = {};
@@ -192,7 +219,7 @@ async function onMsg(m) {
     miniK = m.miniK || 4; mini = await inflate(m.mini);
     const sp = m.spawn || { x: size * tile / 2, y: size * tile / 2 }, hx = Math.ceil(VW / TW / 2) + 20, hy = Math.ceil(VH / TH / 2) + 20;
     ensureChunks(sp.x / tile - hx, sp.x / tile + hx, sp.y / tile - hy, sp.y / tile + hy);
-    const loaders = [loadTerrain(), loadBaseImages(), loadBuildImages(), loadScoutSprites(), loadHelicopterSprites(), loadMi24Sprites(), loadP188Sprites(), loadJetSprites(), loadApcSprites(), loadTankPack(), loadAATankPack(), loadMissileSprites(), loadTankSprites()];
+    const loaders = [loadTerrain(), loadBaseImages(), loadBuildImages(), loadScoutSprites(), loadHelicopterSprites(), loadMi24Sprites(), loadPrachandSprites(), loadP188Sprites(), loadJetSprites(), loadApcSprites(), loadS400Sprites(), loadTankPack(), loadAATankPack(), loadRocketPack(), loadMissileSprites(), loadTankSprites()];
     LOAD.assetsTotal = loaders.length;
     loaders.forEach(p => p.then(() => LOAD.assetsDone++, () => LOAD.assetsDone++));
     await Promise.all(loaders);
@@ -217,7 +244,7 @@ async function onMsg(m) {
       u.sx = s.x / tile; u.sy = s.y / tile; u.zt = (s.z || 0) / 10;
       u.netVx = Number.isFinite(s.vx) ? s.vx : 0; u.netVy = Number.isFinite(s.vy) ? s.vy : 0;
       u.groupId = s.groupId || 0; u.captureProgress = s.captureProgress || 0;
-      u.wh = Array.isArray(s.wh) ? s.wh : null; u.st = s.st || 0; u.bs = Number.isFinite(s.bs) ? s.bs : 0; u.jstate = s.js || 0; u.passN = s.jp || 0; // Jet Fighter: flight state index + attack pass number
+      u.wh = Array.isArray(s.wh) ? s.wh : null; u.el = Number.isFinite(s.el) ? s.el : 0; /* S-400 launcher elevation 0..1 */ u.st = s.st || 0; u.bs = Number.isFinite(s.bs) ? s.bs : 0; u.jstate = s.js || 0; u.passN = s.jp || 0; // Jet Fighter: flight state index + attack pass number
     }
     for (const id in units) if (!seen[id]) { selected.delete(+id); delete units[id]; }
     applyTrees(m[CFG.P.trees] || []);
@@ -265,7 +292,7 @@ function buildPanel() {
     } else { stopMovementAudio(); stopRiver(); stopGameMusic(); }
     sb.textContent = "Sound: " + (soundOn ? "on" : "off");
   };
-  panel.appendChild(sb);
+  panel.appendChild(sb); window.soundBtnRef = sb;
 }
 
 // ---------- Terrain ----------
@@ -339,32 +366,12 @@ const baseKindOf = b => b.type === "air" ? "air" : b.type === "heli" ? "heli" : 
 const canMakeAt = (kind, factory) => kind === factory;
 const BASE_NAMES = { home: "Home Base", heli: "Heli Base", air: "Air Base" };
 
+// Har base = ek poori image (assets/bases/). x,y = image ke top-left ka offset base origin se (world px), s = scale.
+// s/x/y badlo to server.js ka BASE_ART bhi milana (x = -o[0]*s, y = -o[1]*s). g:1 = zameen layer (units hamesha upar).
 const BASE_LAYOUT = {
-  home: [
-    { i: "home/homebase4", x: -329, y: -23, s: 0.42, ax: 0, ay: 0, g: 1 },
-    { i: "home/homebase1", x: -273, y: -75, s: 0.4, ax: 0, ay: 0, g: 1 },
-    { i: "home/homebase2", x: -162, y: -113, s: 0.5, ax: 0, ay: 0, g: 1 },
-    { i: "home/homebase3", x: -163, y: -55, s: 0.44, ax: 0, ay: 0, g: 1 },
-    { i: "home/homebase5", x: -160, y: 89, s: 0.46, ax: 0, ay: 0, g: 1 },
-    { i: "home/homebase6", x: -245, y: 24, s: 0.58, ax: 0, ay: 0 }
-  ],
-  heli: [
-    { i: "helibase1", x: -280, y: -82, s: 0.42, ax: 0, ay: 0, g: 1 },
-    { i: "helibase3", x: 138, y: -126, s: 0.448, ax: 0, ay: 0, g: 1 },
-    { i: "helibase2", x: -110, y: -79, s: 0.525, ax: 0, ay: 0, g: 1 },
-    { i: "helibase5", x: -223, y: -142, s: 0.483, ax: 0, ay: 0, g: 1 },
-    { i: "helibase6", x: 17, y: -142, s: 0.462, ax: 0, ay: 0, g: 1 },
-    { i: "helibase4", x: -32, y: 28, s: 0.539, ax: 0, ay: 0 }
-  ],
-  air: [
-    { i: "air/airbase1", x: -435, y: 47,   s: 0.352, ax: 0, ay: 0, g: 1 },
-    { i: "air/airbase3", x: -236, y: -54,  s: 0.346, ax: 0, ay: 0, g: 1 },
-    { i: "air/airbase2", x: -205, y: 94,   s: 0.348, ax: 0, ay: 0, g: 1 },
-    { i: "air/airbase5", x: -338, y: -153, s: 0.344, ax: 0, ay: 0, g: 1 },
-    { i: "air/airbase4", x: 149,  y: 9,    s: 0.354, ax: 0, ay: 0, g: 1 },
-    { i: "air/airbase6", x: 70,   y: 77,   s: 0.348, ax: 0, ay: 0 },
-    { i: "air/airbase7", x: -54,  y: -119, s: 0.398, ax: 0, ay: 0 }
-  ]
+  home: [{ i: "home_base", x: -334.4, y: -237.6, s: 0.44, ax: 0, ay: 0, g: 1 }],
+  heli: [{ i: "heli_base", x: -350.5, y: -244.7, s: 0.46, ax: 0, ay: 0, g: 1 }],
+  air:  [{ i: "air_base",  x: -446.6, y: -290,   s: 0.58, ax: 0, ay: 0, g: 1 }]
 };
 
 const BASE_IMG = {};
@@ -377,7 +384,7 @@ function loadBaseImages() {
     const im = new Image();
     im.onload = () => { BASE_IMG[n] = im; baseLoad.done++; res(); };
     im.onerror = () => { BASE_IMG[n] = null; baseLoad.done++; res(); };
-    im.src = CFG.baseDir + n + ".png";
+    im.src = CFG.baseDir + n + ".webp";
   })));
 }
 
@@ -393,10 +400,10 @@ const BUILD_KINDS = [
 ];
 const BUILD_LAYOUT = {
   home: { scale: 0.5, slots: [
-    { x: -84,  y: 4   },   // concrete
-    { x: -144, y: -25 },   // steel
-    { x: -126, y: -72 },   // aluminium
-    { x: -42,  y: -90 }    // fuel
+    { x: -128, y: 4   },   // concrete
+    { x: -79,  y: -29 },   // steel
+    { x: -62,  y: 31  },   // aluminium
+    { x: -18,  y: -40 }    // fuel
   ] }
 };
 let buildCfg = { maxLevel: 9, costs: [] }, buildDebug = false;
@@ -687,6 +694,95 @@ function drawMi24GroundShadow(sx, sy, k, altitude, frame) {
   ctx.restore();
   return true;
 }
+// ---------- HAL Prachand (Prachand.glb 3D model se render: 144 directions x 2.5 deg, isometric 2:1) ----------
+// Sab kuch assets/units/prachand/prachand.json se bhi override ho sakta hai. Cell ka centre = rotor mast axis.
+// Body = 144 frames (frame 0 = south, clockwise), body me rotor nahi hai. Main rotor (4 blades) aur tail rotor (4 blades) alag spinning atlas hain.
+const PRACHAND_BODY_ATLAS = { columns: 12, rows: 12, cellW: 336, cellH: 212, count: 144 };
+const PRACHAND_ROTOR_ATLAS = { columns: 24, rows: 1, cellW: 248, cellH: 136, count: 24, frameMs: 7, offsetY: -19.79 };
+const PRACHAND_TAIL_ATLAS = { columns: 8, cellW: 64, cellH: 64, phases: 8, frameMs: 10 };
+const PRACHAND_SHADOW_ATLAS = { columns: 12, rows: 12, cellW: 176, cellH: 96, count: 144, offsetY: 41.8, scale: 2 };
+let PRACHAND_ROTOR_DIAMETER_PX = 233.81; // rotor disc ka atlas pixel diameter (screen size = server TYPES.prachand.spriteWidth = rotor diameter px, default 165)
+let PRACHAND_DRAW_DIAMETER = 165;
+let PRACHAND_TAIL_HUB = [[-4.21,-89.82,0],[2.27,-89.85,0],[8.74,-89.72,0],[15.2,-89.46,0],[21.62,-89.06,0],[28.01,-88.52,0],[34.34,-87.84,0],[40.61,-87.02,0],[46.79,-86.07,0],[52.89,-84.98,0],[58.89,-83.76,0],[64.78,-82.41,0],[70.54,-80.94,0],[76.17,-79.34,0],[81.66,-77.61,0],[86.99,-75.77,0],[92.15,-73.82,0],[97.14,-71.75,0],[101.94,-69.58,0],[106.55,-67.31,0],[110.96,-64.93,0],[115.15,-62.47,0],[119.13,-59.91,0],[122.88,-57.27,0],[126.39,-54.55,0],[129.67,-51.76,0],[132.69,-48.9,0],[135.47,-45.97,0],[137.99,-42.99,0],[140.24,-39.95,0],[142.23,-36.87,0],[143.95,-33.75,0],[145.39,-30.59,0],[146.56,-27.41,0],[147.44,-24.2,0],[148.05,-20.97,0],[148.37,-17.74,0],[148.42,-14.5,0],[148.18,-11.27,0],[147.65,-8.04,0],[146.85,-4.83,0],[145.77,-1.63,0],[144.41,1.53,0],[142.77,4.67,0],[140.86,7.76,0],[138.69,10.81,0],[136.25,13.81,0],[133.55,16.75,0],[130.6,19.64,0],[127.4,22.45,0],[123.95,25.19,0],[120.27,27.86,0],[116.36,30.44,0],[112.23,32.93,0],[107.89,35.33,0],[103.34,37.64,0],[98.59,39.84,0],[93.66,41.94,0],[88.55,43.93,0],[83.27,45.8,0],[77.83,47.56,0],[72.24,49.2,0],[66.52,50.71,0],[60.67,52.1,0],[54.7,53.36,0],[48.63,54.48,0],[42.46,55.48,0],[36.22,56.34,0],[29.91,57.06,0],[23.54,57.64,0],[17.12,58.08,0],[10.67,58.39,0],[4.21,58.55,0],[-2.27,58.57,1],[-8.74,58.45,1],[-15.2,58.19,1],[-21.62,57.79,1],[-28.01,57.25,1],[-34.34,56.57,1],[-40.61,55.75,1],[-46.79,54.8,1],[-52.89,53.71,1],[-58.89,52.49,1],[-64.78,51.14,1],[-70.54,49.66,1],[-76.17,48.06,1],[-81.66,46.34,1],[-86.99,44.5,1],[-92.15,42.55,1],[-97.14,40.48,1],[-101.94,38.31,1],[-106.55,36.03,1],[-110.96,33.66,1],[-115.15,31.19,1],[-119.13,28.64,1],[-122.88,26.0,1],[-126.39,23.28,1],[-129.67,20.48,1],[-132.69,17.62,1],[-135.47,14.7,1],[-137.99,11.71,1],[-140.24,8.68,1],[-142.23,5.6,1],[-143.95,2.47,1],[-145.39,-0.68,1],[-146.56,-3.87,1],[-147.44,-7.08,1],[-148.05,-10.3,1],[-148.37,-13.53,1],[-148.42,-16.77,1],[-148.18,-20.01,1],[-147.65,-23.24,1],[-146.85,-26.45,1],[-145.77,-29.64,1],[-144.41,-32.81,1],[-142.77,-35.94,1],[-140.86,-39.03,1],[-138.69,-42.08,1],[-136.25,-45.08,1],[-133.55,-48.03,1],[-130.6,-50.91,1],[-127.4,-53.72,1],[-123.95,-56.47,1],[-120.27,-59.13,1],[-116.36,-61.71,1],[-112.23,-64.21,1],[-107.89,-66.61,1],[-103.34,-68.91,1],[-98.59,-71.12,1],[-93.66,-73.21,1],[-88.55,-75.2,1],[-83.27,-77.08,1],[-77.83,-78.83,1],[-72.24,-80.47,1],[-66.52,-81.98,1],[-60.67,-83.37,1],[-54.7,-84.63,1],[-48.63,-85.76,1],[-42.46,-86.75,1],[-36.22,-87.61,1],[-29.91,-88.33,1],[-23.54,-88.91,1],[-17.12,-89.36,1],[-10.67,-89.66,1]];
+const PRACHAND_ASSET_DIR = 'assets/units/prachand/';
+const PRACHAND_ASSET_FILES = {
+  body: PRACHAND_ASSET_DIR + 'body-144.png',
+  rotor: PRACHAND_ASSET_DIR + 'main-rotor-24.png',
+  tail: PRACHAND_ASSET_DIR + 'tail-rotor-8x144.png',
+  shadow: PRACHAND_ASSET_DIR + 'ground-shadow-144.png',
+  json: PRACHAND_ASSET_DIR + 'prachand.json'
+};
+let prachandBodyAtlas = null, prachandRotorAtlas = null, prachandTailAtlas = null, prachandGroundShadow = null;
+let prachandSpriteLoadPromise = null;
+function loadPrachandJson() {
+  return fetch(PRACHAND_ASSET_FILES.json).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+    if (!j) return;
+    if (j.body) Object.assign(PRACHAND_BODY_ATLAS, { columns: j.body.columns, rows: j.body.rows, cellW: j.body.cellW, cellH: j.body.cellH, count: j.body.count });
+    if (j.mainRotor) Object.assign(PRACHAND_ROTOR_ATLAS, { columns: j.mainRotor.columns, cellW: j.mainRotor.cellW, cellH: j.mainRotor.cellH, count: j.mainRotor.count, frameMs: j.mainRotor.frameMs, offsetY: j.mainRotor.offsetY });
+    if (j.tailRotor) { Object.assign(PRACHAND_TAIL_ATLAS, { columns: j.tailRotor.columns, cellW: j.tailRotor.cellW, cellH: j.tailRotor.cellH, phases: j.tailRotor.phases, frameMs: j.tailRotor.frameMs }); if (Array.isArray(j.tailRotor.hub) && j.tailRotor.hub.length === PRACHAND_BODY_ATLAS.count) PRACHAND_TAIL_HUB = j.tailRotor.hub; }
+    if (j.shadow) Object.assign(PRACHAND_SHADOW_ATLAS, { columns: j.shadow.columns, rows: j.shadow.rows, cellW: j.shadow.cellW, cellH: j.shadow.cellH, count: j.shadow.count, offsetY: j.shadow.offsetY, scale: j.shadow.scale || 1 });
+    if (Number.isFinite(j.rotorDiameterPx)) PRACHAND_ROTOR_DIAMETER_PX = j.rotorDiameterPx;
+  });
+}
+function loadPrachandSprites() {
+  if (prachandSpriteLoadPromise) return prachandSpriteLoadPromise;
+  prachandSpriteLoadPromise = Promise.all([
+    loadPrachandJson(),
+    loadScoutImage(PRACHAND_ASSET_FILES.body),
+    loadScoutImage(PRACHAND_ASSET_FILES.rotor),
+    loadScoutImage(PRACHAND_ASSET_FILES.tail),
+    loadScoutImage(PRACHAND_ASSET_FILES.shadow)
+  ]).then(([, body, rotor, tail, shadow]) => {
+    prachandBodyAtlas = body; prachandRotorAtlas = rotor; prachandTailAtlas = tail; prachandGroundShadow = shadow;
+    if (!body || !rotor || !tail || !shadow) console.warn('One or more HAL Prachand sprite assets did not load (assets/units/prachand/); helicopter fallback will be used where possible.');
+  });
+  return prachandSpriteLoadPromise;
+}
+// 144 frames, 2.5 deg step: frame 0 = nose South, clockwise (u.ang: 0=East, 90deg=South).
+function getPrachandDirectionFrame(screenAngle) {
+  const deg = ((screenAngle * 180 / Math.PI) % 360 + 360) % 360, n = PRACHAND_BODY_ATLAS.count;
+  return Math.round(((deg - 90 + 360) % 360) / (360 / n)) % n;
+}
+function drawPrachandBodySprite(u, sx, sy, drawW, drawH, frame) {
+  if (!prachandBodyAtlas || !prachandBodyAtlas.complete || !prachandBodyAtlas.width) return false;
+  if (frame === undefined) frame = getPrachandDirectionFrame(Number.isFinite(u.ang) ? u.ang : 0);
+  const A = PRACHAND_BODY_ATLAS, sourceX = (frame % A.columns) * A.cellW, sourceY = Math.floor(frame / A.columns) * A.cellH;
+  ctx.drawImage(prachandBodyAtlas, sourceX, sourceY, A.cellW, A.cellH, sx - drawW / 2, sy - drawH / 2, drawW, drawH);
+  return true;
+}
+// Main rotor: heading se independent (camera fixed, rotor vertical axis par ghoomta hai) -> ek hi atlas, counter-clockwise spin.
+function drawPrachandMainRotor(u, sx, sy, rotorW, rotorH) {
+  if (!prachandRotorAtlas || !prachandRotorAtlas.complete || !prachandRotorAtlas.width) return false;
+  const A = PRACHAND_ROTOR_ATLAS, n = A.count;
+  const phase = Math.floor(performance.now() / A.frameMs + ((u.id || 0) % n) * 0.73) % n;
+  ctx.drawImage(prachandRotorAtlas, phase * A.cellW, 0, A.cellW, A.cellH, sx - rotorW / 2, sy - rotorH / 2, rotorW, rotorH);
+  return true;
+}
+// Tail rotor: har direction ke liye alag pre-rendered phases (4 blades), hub ki position PRACHAND_TAIL_HUB se.
+function prachandTailInFront(frame) { const h = PRACHAND_TAIL_HUB[frame]; return !!(h && h[2] === 1); }
+function drawPrachandTailRotor(u, sx, sy, k, frame) {
+  if (!prachandTailAtlas || !prachandTailAtlas.complete || !prachandTailAtlas.width) return false;
+  const h = PRACHAND_TAIL_HUB[frame]; if (!h) return false;
+  const A = PRACHAND_TAIL_ATLAS;
+  const phase = Math.floor(performance.now() / A.frameMs + ((u.id || 0) % A.phases) * 0.37) % A.phases;
+  ctx.drawImage(prachandTailAtlas, phase * A.cellW, frame * A.cellH, A.cellW, A.cellH, sx + h[0] * k - A.cellW * k / 2, sy + h[1] * k - A.cellH * k / 2, A.cellW * k, A.cellH * k);
+  return true;
+}
+// Ground shadow: direction ke hisaab se (144 frames), height badhne par halka + thoda door.
+function drawPrachandGroundShadow(sx, sy, k, altitude, frame) {
+  if (!prachandGroundShadow || !prachandGroundShadow.complete || !prachandGroundShadow.width) return false;
+  const z = Math.max(0, altitude || 0), A = PRACHAND_SHADOW_ATLAS, s = k * (A.scale || 1);
+  if (frame === undefined) frame = 0;
+  const alpha = Math.max(0.05, 0.36 / (1 + z * 0.9));
+  const grow = 1 + z * 0.04, shadowW = A.cellW * s * grow, shadowH = A.cellH * s * grow;
+  const sourceX = (frame % A.columns) * A.cellW, sourceY = Math.floor(frame / A.columns) * A.cellH;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(prachandGroundShadow, sourceX, sourceY, A.cellW, A.cellH, sx + z * 5 - shadowW / 2, sy + z * 3 + A.offsetY * k - shadowH / 2, shadowW, shadowH);
+  ctx.restore();
+  return true;
+}
+
 const colorOf = owner => (players[owner] && players[owner].color) || "#aaa";
 
 // ---------- Multiplayer chat ----------
@@ -774,7 +870,7 @@ function artMaskFor(kind) {
 function onBaseArt(wx, wy) {
   for (const id in bases) {
     const b = bases[id];
-    if (Math.abs(wx - b.x) > 900 || Math.abs(wy - b.y) > 700) continue; // door ke base ko skip (speed)
+    if (Math.abs(wx - b.x) > 700 || Math.abs(wy - b.y) > 600) continue; // door ke base ko skip (speed)
     const m = artMaskFor(baseKindOf(b)); if (!m) continue;
     const mx = Math.floor((wx - b.x - m.x0) / MASK_CELL), my = Math.floor((wy - b.y - m.y0) / MASK_CELL);
     if (mx >= 0 && my >= 0 && mx < m.w && my < m.h && m.data[my * m.w + mx]) return true;
@@ -806,7 +902,7 @@ function drawPart(inst, p) {
 }
 function drawBaseHud(b) {
   const sx = b.x - camX, sy = b.y - camY;
-  if (!onScreen(sx, sy, 200)) return;
+  if (!onScreen(sx, sy, 600)) return;
   const neutral = b.owner === 0, kind = BASE_NAMES[baseKindOf(b)].toUpperCase();
   hpBar(sx, sy - b.r - 22, 90, b.hp / baseHp);
   if ((b.defenseHp || 0) > 0) {
@@ -815,7 +911,7 @@ function drawBaseHud(b) {
     ctx.fillStyle = "#d69a45"; ctx.fillRect(sx - 45, sy - b.r - 31, 90 * df, 3);
   }
   const readyToCapture = !neutral && b.owner !== myId && !(b.defenseHp || 0) && b.hp <= baseHp * .35;
-  const baseLabel = neutral ? "NEUTRAL " + kind + " (APC)" : b.owner === myId ? kind + " (tum)" : kind + " P" + b.owner + (readyToCapture ? " - CAPTURE READY" : "");
+  const baseLabel = neutral ? "NEUTRAL " + kind + " (APC)" : b.owner === myId ? kind + " (" + pname(b.owner) + ")" : kind + " " + pname(b.owner) + (readyToCapture ? " - CAPTURE READY" : "");
   ctx.fillStyle = neutral ? "#eee2bd" : "#fff"; ctx.font = "bold 11px Verdana"; ctx.textAlign = "center"; ctx.fillText(baseLabel, sx, sy - b.r - 38); ctx.textAlign = "left";
 }
 
@@ -910,7 +1006,7 @@ function pick(px, py) {
   let best = null, bd = 72;
   for (const id in units) {
     const u = units[id], lift = (types[u.type] || {}).fly ? (u.zr || 0) * ((types[u.type] || {}).visualLift || ((types[u.type] || {}).jet ? 50 : 52)) : 0, d = Math.hypot(toSX(u.rx, u.ry) - camX - px, toSY(u.rx, u.ry) - camY - 8 - lift - py);
-    const pickRadius = (types[u.type] || {}).jet ? 58 : u.type === "mi24" ? 72 : u.type === "p188" ? 62 : u.type === "heli" ? 42 : 30;
+    const pickRadius = (types[u.type] || {}).jet ? 58 : u.type === "mi24" ? 72 : u.type === "prachand" ? 66 : u.type === "p188" ? 62 : u.type === "heli" ? 42 : 30;
     if (d < pickRadius && d < bd) { bd = d; best = { k: "u", e: u }; }
   }
   if (best) return best;
@@ -967,36 +1063,31 @@ function tap(px, py, right, ptype) {
 
 // ---------- Base menu ----------
 const baseMenu = document.getElementById("basemenu");
-// Air base: transparent area par hover/click na ho, sirf asli art (alpha) par
-const airAlpha = {};
-function airHit(dx, dy) {
+// Transparent area par hover/click na ho, sirf asli art (alpha) par
+const baseAlpha = {};
+function artHit(kind, dx, dy) {
   try {
-    for (const p of BASE_LAYOUT.air) {
+    for (const p of BASE_LAYOUT[kind] || []) {
       const im = BASE_IMG[p.i];
       if (!im) return null;
       const lx = dx - p.x, ly = dy - p.y;
       if (lx < 0 || ly < 0 || lx >= im.width * p.s || ly >= im.height * p.s) continue;
-      let c = airAlpha[p.i];
+      let c = baseAlpha[p.i];
       if (!c) {
-        c = airAlpha[p.i] = document.createElement("canvas");
-        c.width = im.width; c.height = im.height;
-        c.getContext("2d", { willReadFrequently: true }).drawImage(im, 0, 0);
+        const cv = document.createElement("canvas"); cv.width = im.width; cv.height = im.height;
+        const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
+        c = baseAlpha[p.i] = g.getImageData(0, 0, im.width, im.height).data; // ek baar read, har hover par nahi
       }
-      if (c.getContext("2d").getImageData(Math.floor(lx / p.s), Math.floor(ly / p.s), 1, 1).data[3] > 128) return true;
+      if (c[(Math.floor(ly / p.s) * im.width + Math.floor(lx / p.s)) * 4 + 3] > 128) return true;
     }
     return Math.hypot(dx, dy) <= 60;
   } catch (e) { return null; }
 }
 function pointOnHomeBase(wx, wy, b) {
   if (!b) return false;
-  const kind = baseKindOf(b);
-  if (kind === "air") { const h = airHit(wx - b.x, wy - b.y); if (h !== null) return h; }
-  const inst = { k: kind, ox: b.x, oy: b.y, b };
-  for (const part of BASE_LAYOUT[kind] || []) {
-    const r = partRect(inst, part), pad = 9;
-    if (wx >= r.x - pad && wx <= r.x + r.w + pad && wy >= r.y - pad && wy <= r.y + r.h + pad) return true;
-  }
-  return Math.hypot(wx - b.x, wy - b.y) <= (kind === "air" ? 130 : kind === "heli" ? 110 : 95);
+  const h = artHit(baseKindOf(b), wx - b.x, wy - b.y);
+  if (h !== null) return h;
+  return Math.hypot(wx - b.x, wy - b.y) <= (b.r || 150); // image load na hui ho
 }
 function baseKindAt(wx, wy) {
   for (const id in bases) {
@@ -1040,6 +1131,7 @@ function openMenu(bk) {
     if ((bk.kind === "home" || bk.kind === "heli" || bk.kind === "air") && canMakeAt(bk.kind, factory)) {
       const b = document.createElement("button");
       b.onclick = () => Net.send({ [CFG.P.type]: CFG.P.train, unitType: k, baseId: menu.baseId });
+      b.onmouseenter = () => showUnitInfo(k); b.onmouseleave = hideUnitInfo;
       baseMenu.appendChild(b); menu.btns[k] = b;
     }
   }
@@ -1053,10 +1145,14 @@ function openMenu(bk) {
       baseMenu.appendChild(ub); menu.ups[i] = ub;
     });
   }
+  if (bk.kind !== "neutral" && bk.kind !== "enemy" && mb && mb.lv) {
+    const ab = document.createElement("button"); ab.textContent = "Production boost (" + ((accelCfg && accelCfg.mult) || 3) + "x)";
+    ab.style.background = "#3d3fc4"; ab.onclick = () => openAccel(menu.baseId); baseMenu.appendChild(ab);
+  }
   const q = document.createElement("div"); q.className = "q"; baseMenu.appendChild(q); menu.q = q;
   baseMenu.style.display = "block"; refreshMenu(); placeMenu();
 }
-function closeMenu() { menu = null; menuHideAt = 0; overMenu = false; baseMenu.style.display = "none"; }
+function closeMenu() { hideUnitInfo(); menu = null; menuHideAt = 0; overMenu = false; baseMenu.style.display = "none"; }
 const RES_SHORT = { concrete: "Con", steel: "Steel", aluminium: "Alu", fuel: "Fuel" };
 function costStr(c) { return ["concrete", "steel", "aluminium"].filter(k => c && c[k]).map(k => c[k] + " " + RES_SHORT[k]).join(" / ") || "free"; }
 function canAfford(c) { return !c || ["concrete", "steel", "aluminium"].every(k => (me.res && me.res[k] || 0) >= (c[k] || 0)); }
@@ -1076,15 +1172,19 @@ function refreshMenu() {
     ub.disabled = lv >= max || !canAfford(cost);
   });
   const mine = me.queue.filter(x => Number(x.baseId) === Number(menu.baseId));
+  if (unitInfoKey) renderUnitInfo();
   menu.q.textContent = resStr() + (mine.length ? " | Queue: " + mine.map(x => x.type + " " + x.left + "s").join(", ") : "");
 }
 function placeMenu() {
   if (!menu) return;
   const baseKind = menu.baseType || menu.kind;
-  const hh = baseKind === "air" ? { x: -10, y: 10, rx: 300, ry: 150 } : baseKind === "heli" ? { x: 22, y: 20, rx: 245, ry: 160 } : { x: 0, y: 20, rx: 250, ry: 135 };
+  const hh = baseKind === "air" ? { x: 0, y: 5, rx: 440, ry: 270 } : { x: 0, y: 0, rx: 340, ry: 220 };
   const sx = menu.ox - camX, sy = menu.oy - camY, w = baseMenu.offsetWidth, mh = baseMenu.offsetHeight;
   let left = sx + hh.x - w / 2, top = sy + hh.y - hh.ry - mh + 20;
-  if (top < 60) top = sy + hh.y + hh.ry - 20;
+  if (top < 60) { // upar jagah nahi: base ke side mein (daayen, warna baayen)
+    left = sx + hh.rx + 8; if (left + w > innerWidth - 6) left = sx - hh.rx - w - 8;
+    top = sy - mh / 2;
+  }
   baseMenu.style.left = Math.max(6, Math.min(innerWidth - w - 6, left)) + "px";
   baseMenu.style.top = Math.max(6, Math.min(innerHeight - mh - 6, top)) + "px";
 }
@@ -1096,7 +1196,7 @@ helpModal.addEventListener("pointerdown", e => { if (e.target === helpModal) hel
 // ---------- Ground-vehicle motion effects ----------
 const vehicleDust = [];
 function emitVehicleDust(u, dt) {
-  if (u.type !== "scout" && u.type !== "tank" && u.type !== "aatank" && u.type !== "apc") return;
+  if (u.type !== "scout" && u.type !== "tank" && u.type !== "aatank" && u.type !== "rocketlauncher" && u.type !== "apc" && u.type !== "s400") return;
   const speed = Math.max(u.renderSpeed || 0, (u.slipSpeed || 0) * 1.8); // drift/slide par extra dust
   if (speed < 42) { u.dustDistance = Math.min(u.dustDistance || 0, 16); return; }
   u.dustDistance = (u.dustDistance || 0) + speed * dt;
@@ -1188,7 +1288,7 @@ function update(dt) {
     const heading = Number.isFinite(u.a) ? u.a : Math.PI / 2;
     const sharedHeliHeading = u.type === 'heli' && u.groupId ? sharedHeliHeadings.get(u.groupId) : null;
     let want, turnRate;
-    if (u.type === 'mi24' || u.type === 'p188' || T.jet) {
+    if (u.type === 'mi24' || u.type === 'prachand' || u.type === 'p188' || T.jet) {
       want = heading;
       turnRate = T.jet ? 12 : 18;
     } else if (T.fly) {
@@ -1513,6 +1613,86 @@ function drawApcSprite(u, sx, sy, T) {
   ctx.beginPath(); ctx.ellipse(sx + rm[0] * k, sy + rm[1] * k + lift, 4.2, 2.6, 0, 0, TAU); ctx.fill(); ctx.stroke();
   return true;
 }
+// ---------- S-400 (TEL 8x8, S_400.glb se render: body-144 + 8 alag spinning/steering tyre + launcher-144 x 7 elevation stages, assets/units/s400/s400.json) ----------
+// APC jaisa hi system: body (tyre aur launcher ke bina) 144 frames (2.5 deg step, frame 0 = nose South, clockwise, 2:1 iso), tyre alag atlas (144 yaw x 16 spin x L/R),
+// 'occluder' body ke wo hisse tyre ke upar wapas draw karta hai jo tyre ke aage hain. Launcher (4 canister) alag atlas hai, har elevation stage (0,15,..,90 deg) ki alag file.
+// Server ka u.el (0..1) = launcher elevation: 0 = laita hua, 1 = 90 deg khada. Missile tabhi nikalte hain jab el == 1.
+const S4_DIR = 'assets/units/s400/';
+const S4SPR = { ready: false, J: null, body: null, occ: null, wh: null, lau: [] };
+let s4LoadPromise = null;
+function loadS400Sprites() {
+  if (s4LoadPromise) return s4LoadPromise;
+  s4LoadPromise = (async () => {
+    try {
+      const r = await fetch(S4_DIR + 's400.json', { cache: 'no-cache' });
+      if (!r.ok) throw new Error('s400.json ' + r.status);
+      const J = await r.json();
+      const imgs = await Promise.all([J.body.file, J.occluder.file, J.wheelAtlas.file].concat(J.launcher.files).map(f => loadScoutImage(S4_DIR + f)));
+      if (imgs.some(i => !i)) throw new Error('S-400 atlas PNG nahi mili (' + S4_DIR + ')');
+      const fr = J.wheels.filter(w => w.steer), rr = J.wheels.filter(w => !w.steer);
+      J._L = fr.reduce((a, w) => a + w.fwd, 0) / fr.length - rr.reduce((a, w) => a + w.fwd, 0) / rr.length;
+      Object.assign(S4SPR, { J, body: imgs[0], occ: imgs[1], wh: imgs[2], lau: imgs.slice(3), ready: true });
+    } catch (e) { console.warn('S-400 sprite pack load nahi hua:', e.message); }
+  })();
+  return s4LoadPromise;
+}
+function drawS400Sprite(u, sx, sy, T) {
+  if (!S4SPR.ready) return false;
+  const J = S4SPR.J, k = J.drawScale || 0.36, now = performance.now();
+  const hd = (Number.isFinite(u.ang) ? u.ang : Math.PI / 2) - Math.PI / 2, ch = Math.cos(hd), sh = Math.sin(hd);
+  const S = u.s4W || (u.s4W = { ph: [0, 0, 0, 0, 0, 0, 0, 0], sa: 0, wz: 0, sr: 0, pit: 0, rol: 0, el: 0, t: now });
+  const dt = Math.min(0.1, Math.max(0.001, (now - S.t) / 1000)); S.t = now;
+  const wh = u.wh || [0, 0, 0, 0, 0, 0], kk = 1 - Math.exp(-dt * 18);
+  S.sa += (wh[0] / 1000 - S.sa) * kk; S.wz += (wh[1] / 100 - S.wz) * kk; S.sr += (wh[2] / 100 - S.sr) * kk;
+  S.pit += (wh[3] / 1000 - S.pit) * kk; S.rol += (wh[4] / 1000 - S.rol) * kk;
+  S.el += ((u.el || 0) - S.el) * (1 - Math.exp(-dt * 12));   // launcher elevation smoothing
+  const vx = Number(u.netVx) || 0, vy = Number(u.netVy) || 0, a = Number.isFinite(u.a) ? u.a : hd;
+  const vf = vx * Math.cos(a) + vy * Math.sin(a), vr = -vx * Math.sin(a) + vy * Math.cos(a);
+  const L = J._L, tn = Math.tan(S.sa), R = (J.wheelRadiusPx || 10) * k, sus = J.suspension || { travelPx: 3 };
+  const body = J.body, oc = J.occluder, WA = J.wheelAtlas, SP = WA.spinPhases || 16, LA = J.launcher;
+  const lift = Math.min(1.2, Math.abs(S.pit) * 6 + Math.abs(S.rol) * 5) * -0.5;
+  // ---- shadow ----
+  const shd = J.shadow || {};
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(1, 0.5); ctx.rotate(hd);
+  ctx.fillStyle = 'rgba(0,0,0,' + (shd.alpha == null ? 0.3 : shd.alpha) + ')';
+  ctx.beginPath(); ctx.ellipse(-2, 0, (shd.length || 72) / 2, (shd.width || 22) / 2, 0, 0, TAU); ctx.fill(); ctx.restore();
+  const bf = apcFrame(hd);
+  const bx = sx - body.anchor[0] * k, by = sy - body.anchor[1] * k + lift;
+  const stages = LA.files.length, st = Math.max(0, Math.min(stages - 1, Math.round(S.el * (stages - 1))));
+  const drawLauncher = () => ctx.drawImage(S4SPR.lau[st], (bf % LA.columns) * LA.cellW, Math.floor(bf / LA.columns) * LA.cellH, LA.cellW, LA.cellH,
+    sx - LA.anchor[0] * k, sy - LA.anchor[1] * k + lift, LA.cellW * k, LA.cellH * k);
+  const launcherFirst = sh > 0;   // gaadi ka muh camera ki taraf => cab launcher se aage hai: pehle launcher, phir body
+  if (launcherFirst) drawLauncher();
+  ctx.drawImage(S4SPR.body, (bf % body.columns) * body.cellW, Math.floor(bf / body.columns) * body.cellH, body.cellW, body.cellH, bx, by, body.cellW * k, body.cellH * k);
+  // ---- tyres (peeche wale pehle) ----
+  const ws = [];
+  for (let i = 0; i < J.wheels.length; i++) {
+    const w = J.wheels[i];
+    ws.push({ i, w, gx: w.fwd * ch - w.right * sh, gy: w.fwd * sh + w.right * ch });
+  }
+  ws.sort((p, q) => p.gy - q.gy);
+  for (const e of ws) {
+    const w = e.w;
+    const d = w.steer ? Math.atan2(L * tn, L - w.right * tn) : 0;                       // Ackermann (aage ke 2 axle)
+    const wx = w.fwd * k, wy = w.right * k;
+    const vfi = vf - S.wz * wy, vri = vr + S.wz * wx;
+    const vl = vfi * Math.cos(d) + vri * Math.sin(d);
+    S.ph[e.i] = (S.ph[e.i] + vl / R * (1 + S.sr) * dt) % (TAU * 1000);
+    const spin = ((Math.floor(S.ph[e.i] / (TAU / SP) + 0.5) % SP) + SP) % SP;
+    const wf = apcFrame(hd + d);
+    const c = Math.max(-sus.travelPx, Math.min(sus.travelPx, (S.pit * w.fwd + S.rol * w.right)));
+    const px = sx + e.gx * k, py = sy + (e.gy * 0.5 - w.up * 0.866) * k - c * 0.866 * k;
+    const col = (w.side === 'R' ? SP : 0) + spin;
+    ctx.drawImage(S4SPR.wh, col * WA.cell, wf * WA.cell, WA.cell, WA.cell, px - WA.cell * k / 2, py - WA.cell * k / 2 + lift, WA.cell * k, WA.cell * k);
+  }
+  ctx.drawImage(S4SPR.occ, (bf % oc.columns) * oc.cellW, Math.floor(bf / oc.columns) * oc.cellH, oc.cellW, oc.cellH, bx, by, oc.cellW * k, oc.cellH * k);
+  if (!launcherFirst) drawLauncher();
+  // team colour marker (cab ki chhat par) + SAM tag
+  const rm = J.roofMark || [0, -62];
+  ctx.fillStyle = colorOf(u.owner); ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(sx + rm[0] * k, sy + rm[1] * k + lift, 4.2, 2.6, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  return true;
+}
 // ---------- Tank (tank.glb se render: hull-144 + turret-144, assets/units/tank/tank.json) ----------
 // Hull aur turret alag atlas hain (144 frames, 2.5 deg step, frame 0 = South, clockwise), isliye turret hull se independent ghoomta hai.
 // Hull u.ang se, turret u.turretAng (server ka u.ta) se chalta hai. JSON: cell size, anchor/pivot, turretMount, muzzleTip (har turret frame ke liye), drawScale, recoil.
@@ -1560,6 +1740,74 @@ function drawTankPack(u, sx, sy, T) {
   ctx.fillStyle = colorOf(u.owner); ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.ellipse(px + rm[0] * k, py + rm[1] * k, 4.2, 2.6, 0, 0, TAU); ctx.fill(); ctx.stroke();
   return true;
+}
+// ---------- Rocket Launcher (rocket_launcher.glb se render: hull-144 + turret-144, assets/units/rocketlauncher/rocketlauncher.json) ----------
+// Hull u.ang se, turret (launcher rack) u.turretAng (server u.ta) se ghoomta hai => turret har direction mein (360 deg, 2.5 deg step) ghoom sakta hai.
+// frame 0 = South, clockwise, 2:1 iso. Turret ring hull ke centre se peeche (mount.turret.fwd) hai, isliye mount point hull ki heading ke saath ghoomta hai.
+const RLPACK = { ready: false, J: null, hull: null, tur: null };
+function loadRocketPack() {
+  return (async () => {
+    try {
+      const r = await fetch('assets/units/rocketlauncher/rocketlauncher.json', { cache: 'no-cache' });
+      if (!r.ok) throw new Error('rocketlauncher.json ' + r.status);
+      const J = await r.json();
+      const [hull, tur] = await Promise.all([loadScoutImage('assets/units/rocketlauncher/' + J.hull.file), loadScoutImage('assets/units/rocketlauncher/' + J.turret.file)]);
+      if (!hull || !tur) throw new Error('hull/turret atlas nahi mila');
+      Object.assign(RLPACK, { J, hull, tur, ready: true });
+    } catch (e) { console.warn('Rocket Launcher sprite pack load nahi hua:', e.message); }
+  })();
+}
+function rlFrame(heading) {
+  const n = RLPACK.J.frames || 144, deg = ((heading * 180 / Math.PI) % 360 + 360) % 360;
+  return Math.round(((deg - 90 + 360) % 360) / (360 / n)) % n;
+}
+// model offset (fwd/side/h, atlas px) -> screen offset (atlas px, drawScale se pehle)
+function rlProj(fwd, side, h, hd, J) {
+  const el = (J.elevationDeg || 30) * Math.PI / 180, c = Math.cos(hd), s = Math.sin(hd);
+  return [fwd * c - side * s, (fwd * s + side * c) * Math.sin(el) - h * Math.cos(el)];
+}
+function drawRocketLauncher(u, sx, sy, T) {
+  if (!RLPACK.ready) return false;
+  const J = RLPACK.J, k = J.drawScale || 0.5, H = J.hull, R = J.turret, now = performance.now();
+  const hullHd = (Number.isFinite(u.ang) ? u.ang : Math.PI / 2) - Math.PI / 2;
+  const turHd = (Number.isFinite(u.turretAng) ? u.turretAng : u.ang) - Math.PI / 2;
+  const sh = J.shadow || {};
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(1, 0.5); ctx.rotate(hullHd);
+  ctx.fillStyle = 'rgba(0,0,0,' + (sh.alpha == null ? 0.28 : sh.alpha) + ')';
+  ctx.beginPath(); ctx.ellipse(0, 0, sh.rx || 46, sh.ry || 24, 0, 0, TAU); ctx.fill(); ctx.restore();
+  const hf = rlFrame(hullHd);
+  ctx.drawImage(RLPACK.hull, (hf % H.columns) * H.cellW, Math.floor(hf / H.columns) * H.cellH, H.cellW, H.cellH,
+    sx - H.anchor[0] * k, sy - H.anchor[1] * k, H.cellW * k, H.cellH * k);
+  const mt = J.mount.turret, m = rlProj(mt.fwd, mt.side || 0, mt.h, hullHd, J), rc = J.recoil || { px: 3, ms: 120 };
+  const rec = u.recoilT ? Math.max(0, 1 - (now - u.recoilT) / rc.ms) : 0;
+  const px = sx + m[0] * k - Math.cos(turHd) * rec * rc.px, py = sy + m[1] * k - Math.sin(turHd) * 0.5 * rec * rc.px;
+  const tf = rlFrame(turHd);
+  ctx.drawImage(RLPACK.tur, (tf % R.columns) * R.cellW, Math.floor(tf / R.columns) * R.cellH, R.cellW, R.cellH,
+    px - R.pivot[0] * k, py - R.pivot[1] * k, R.cellW * k, R.cellH * k);
+  ctx.fillStyle = colorOf(u.owner); ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(sx + m[0] * k, sy + m[1] * k + 14 * k, 4.2, 2.6, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  return true;
+}
+// rocket (shell q = [x, y, ang*100, 3, speed, progress, targetLift, d0]): muzzle ki unchai se target ki unchai tak uthta hai, peeche aag + dhuan ki trail
+function drawRocketShell(q, now) {
+  const J = RLPACK.J, a = (q[2] || 0) / 100, sp = q[4] || 560, el = Math.min(0.09, (now - shellsAt) / 1000);
+  const ca = Math.cos(a), sa = Math.sin(a), d0 = Math.max(1, q[7] || 400);
+  const l0 = J ? (J.mount.turret.h + J.mount.muzzle.h) * (J.drawScale || 0.5) * Math.cos((J.elevationDeg || 30) * Math.PI / 180) : 40, l1 = q[6] || 30;
+  const prog = Math.min(1, (q[5] || 0) + sp * el / d0);
+  const wx = q[0] + ca * sp * el, wy = q[1] + sa * sp * el;
+  const tl = 70, tp = Math.max(0, prog - tl / d0), tx = wx - ca * tl, ty = wy - sa * tl;
+  const lift = l0 + (l1 - l0) * prog, tlift = l0 + (l1 - l0) * tp;
+  const hx = toSX(wx / tile, wy / tile) - camX, hy = toSY(wx / tile, wy / tile) - camY - lift;
+  const bx = toSX(tx / tile, ty / tile) - camX, by = toSY(tx / tile, ty / tile) - camY - tlift;
+  if (!onScreen(hx, hy, 80) && !onScreen(bx, by, 80)) return;
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(200,200,200,.28)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(hx, hy); ctx.stroke(); // dhuan
+  const fx = hx - (hx - bx) * 0.28, fy = hy - (hy - by) * 0.28;
+  ctx.strokeStyle = 'rgba(255,120,30,.8)'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(hx, hy); ctx.stroke(); // aag
+  ctx.strokeStyle = 'rgba(255,245,190,1)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(hx, hy); ctx.stroke();
+  ctx.fillStyle = '#e8e8e8'; ctx.beginPath(); ctx.arc(hx, hy, 1.8, 0, TAU); ctx.fill(); // rocket ka sir
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(hx, hy + lift, 2.6, 1.3, 0, 0, TAU); ctx.fill(); // zameen par shadow
+  ctx.restore();
 }
 // ---------- Anti-Air Tank (anti_air_tank.glb se render: hull-144 + turret-144 + radar-144, assets/units/aatank/aatank.json) ----------
 // Teen alag atlas (144 frames, 2.5 deg step, frame 0 = South, clockwise, 2:1 iso): hull server heading se, turret turret heading (u.ta) se ghoomta hai
@@ -1780,7 +2028,7 @@ function drawHeliSelect(u, sx, sy, T) {
 }
 function drawUnit(u) {
   const sx = toSX(u.rx, u.ry) - camX, sy = toSY(u.rx, u.ry) - camY, T = types[u.type] || { r: 16, hp: 100 };
-  if (!onScreen(sx, sy, u.type === "mi24" || u.type === "p188" || T.jet ? 260 : 80)) return;
+  if (!onScreen(sx, sy, u.type === "mi24" || u.type === "prachand" || u.type === "p188" || T.jet ? 260 : 80)) return;
   if (selected.has(u.id) && !(T.fly && !T.jet)) { // helis ka selection ab green pentagon (drawHeliSelect) hai, shadow par ellipse nahi
     const selectR = T.selectRadius || T.r * (u.type === "heli" ? 2.15 : 1.8); const selY = T.jet ? sy - (u.zr || 0) * (T.visualLift || 50) : sy; ctx.strokeStyle = "#7dff7d"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, selY, selectR, selectR * 0.58, 0, 0, 7); ctx.stroke(); ctx.lineWidth = 1;
   }
@@ -1788,6 +2036,19 @@ function drawUnit(u) {
   if (T.fly) {
     if (u.type === 'p188') { drawP188(u, sx, sy, T); drawHeliSelect(u, sx, sy, T); return; }
     if (T.jet) { drawJet(u, sx, sy, T); return; }
+    if (u.type === 'prachand') { // HAL Prachand: body (144 dir) + alag spinning main rotor (4 blade) + alag spinning tail rotor (4 blade) + ground shadow
+      const pz = u.zr || 0, pLift = pz * (T.visualLift || 56), pBob = pz > .7 ? Math.sin(performance.now() / 115 + u.id) * 1.3 : 0, pY = sy - pLift + pBob;
+      const pk = (T.spriteWidth || PRACHAND_DRAW_DIAMETER) / PRACHAND_ROTOR_DIAMETER_PX; // spriteWidth = screen par rotor disc ka diameter (px)
+      const pW = PRACHAND_BODY_ATLAS.cellW * pk, pH = PRACHAND_BODY_ATLAS.cellH * pk;
+      const pFrame = getPrachandDirectionFrame(Number.isFinite(u.ang) ? u.ang : 0), pTailFront = prachandTailInFront(pFrame);
+      drawPrachandGroundShadow(sx, sy, pk, pz, pFrame);
+      if (!pTailFront) drawPrachandTailRotor(u, sx, pY, pk, pFrame);
+      if (!drawPrachandBodySprite(u, sx, pY, pW, pH, pFrame)) drawHeliFallback(colorOf(u.owner), sx, pY, pW, pH);
+      if (pTailFront) drawPrachandTailRotor(u, sx, pY, pk, pFrame);
+      drawPrachandMainRotor(u, sx, pY + PRACHAND_ROTOR_ATLAS.offsetY * pk, PRACHAND_ROTOR_ATLAS.cellW * pk, PRACHAND_ROTOR_ATLAS.cellH * pk);
+      hpBar(sx, pY + (PRACHAND_ROTOR_ATLAS.offsetY - PRACHAND_ROTOR_ATLAS.cellH / 2) * pk - 8, 54, u.hp / T.hp);
+      drawHeliSelect(u, sx, sy, T); return;
+    }
     const isMi24 = u.type === 'mi24';
     const z = u.zr || 0;
     const lift = z * (T.visualLift || 52);
@@ -1823,12 +2084,16 @@ function drawUnit(u) {
   }
   if (u.type === 'scout' && drawScoutSprite(u, sx, sy, T)) {
     hpBar(sx, sy - 12 - T.r * 1.4, 30 * T.r / 16, u.hp / T.hp);
+  } else if (u.type === 'rocketlauncher' && drawRocketLauncher(u, sx, sy, T)) {
+    hpBar(sx, sy - 58, 40, u.hp / T.hp);
   } else if (u.type === 'aatank' && drawAATank(u, sx, sy, T)) {
     hpBar(sx, sy - 56, 38, u.hp / T.hp); drawAAAmmoBar(u, sx, sy - 50);
     if (u.type === 'aatank') { ctx.save(); ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.fillStyle = '#ffe066'; ctx.strokeText('AA', sx, sy - 62); ctx.fillText('AA', sx, sy - 62); ctx.restore(); }
   } else if ((u.type === 'tank' || u.type === 'aatank') && drawTankPack(u, sx, sy, T)) {
     hpBar(sx, sy - 46, 38, u.hp / T.hp);
     if (u.type === 'aatank') { ctx.save(); ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.fillStyle = '#ffe066'; ctx.strokeText('AA', sx, sy - 52); ctx.fillText('AA', sx, sy - 52); ctx.restore(); }
+  } else if (u.type === 's400' && drawS400Sprite(u, sx, sy, T)) {
+    hpBar(sx, sy - 80, 46, u.hp / T.hp);
   } else if (u.type === 'apc' && drawApcSprite(u, sx, sy, T)) {
     hpBar(sx, sy - 52, 38, u.hp / T.hp);
   } else {
@@ -2050,11 +2315,12 @@ function render() {
   for (const id in units) { const u = units[id]; const Tu = types[u.type] || {}; list.push({ d: u.ry + (Tu.fly && !(Tu.jet && (u.zr || 0) < 0.35) ? 50 : 0), f: () => drawUnit(u) }); }
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());
   for (const id in bases) drawBaseHud(bases[id]);
+  drawGroupLabels();
   drawMissiles();
   drawTankFx(); drawAAFx();
   ctx.fillStyle = "#ffd84a";
   const shellNow = performance.now();
-  for (const q of shells) { if (q[3] === 2) { drawAATracer(q, shellNow); continue; } if (q[3] === 1 && drawTankShell(q, shellNow)) continue; ctx.beginPath(); ctx.arc(toSX(q[0] / tile, q[1] / tile) - camX, toSY(q[0] / tile, q[1] / tile) - camY, 3, 0, 7); ctx.fill(); }
+  for (const q of shells) { if (q[3] === 3) { drawRocketShell(q, shellNow); continue; } if (q[3] === 2) { drawAATracer(q, shellNow); continue; } if (q[3] === 1 && drawTankShell(q, shellNow)) continue; ctx.beginPath(); ctx.arc(toSX(q[0] / tile, q[1] / tile) - camX, toSY(q[0] / tile, q[1] / tile) - camY, 3, 0, 7); ctx.fill(); }
   if (fogOn) drawFog(c0, c1, r0, r1);
 }
 
@@ -2310,6 +2576,17 @@ function updateTankFx() {
 // true = ye event poori tarah yahin handle ho gaya (fire: visual + sound). 'h' / 'd' sirf visual lagate hain, unki awaaz purane code se aati hai.
 function tankEvent(e) {
   if (!ready || !TCFG.enabled) return false;
+  if (e[0] === 'f' && e[3] === 'rocketlauncher' && RLPACK.ready) { // har rocket par rack ke aage se muzzle flash (left/right rail baari-baari), sound sirf volley ki pehli rocket par
+    const u = units[e[5]], h = Number.isFinite(e[4]) ? e[4] / 100 : 0, J = RLPACK.J, kk = J.drawScale || 0.5, now = performance.now();
+    const hullHd = u && Number.isFinite(u.ang) ? u.ang - Math.PI / 2 : h, sd = (e[6] & 1) ? 1 : -1;
+    const mt = J.mount.turret, mz = J.mount.muzzle, a = rlProj(mt.fwd, mt.side || 0, mt.h, hullHd, J), b = rlProj(mz.fwd, sd * mz.side, mz.h, h, J);
+    const bx = u ? u.rx * tile : e[1], by = u ? u.ry * tile : e[2], ox = (a[0] + b[0]) * kk, oy = (a[1] + b[1]) * kk;
+    TFX.fx.push({ k: 'mz', x: bx, y: by, ox, oy, goy: oy + 40 * kk, h, v: tankRnd(TCFG.sprites.shot.variants), t0: now });
+    if (TFX.fx.length > TCFG.render.maxFx) TFX.fx.splice(0, TFX.fx.length - TCFG.render.maxFx);
+    if (u) u.recoilT = now;
+    if (!e[6]) tankFireSound(bx, by, now);
+    return true;
+  }
   if (e[0] === 'f' && e[3] === 'aatank' && AAPACK.ready) return aaFireEvent(e); // AA tank: apna chhota muzzle flash + tez fire ki awaaz
   if (e[0] === 'h' && e[4] === 'aatank') return aaHitEvent(e);          // AA goli ka chhota spark (bada tank blast nahi)
   const kind = e[0], R = TCFG.render, S = TCFG.sprites, now = performance.now();
@@ -2491,8 +2768,12 @@ function drawMinimap(now) {
     mctx.font = "bold 8px Verdana"; mctx.textAlign = "center";
     mctx.fillText(neutral ? (b.type === "air" ? "A" : "N") : "H", p[0], p[1] + 3);
     mctx.textAlign = "left";
-    if (!mine && !neutral) { mctx.fillStyle = "#fff"; mctx.font = "10px Verdana"; mctx.fillText("P" + b.owner, p[0] + r + 2, p[1] + 3); }
+    if (!mine && !neutral) { mctx.fillStyle = "#fff"; mctx.font = "10px Verdana"; mctx.fillText(pname(b.owner), p[0] + r + 2, p[1] + 3); }
   }
+  { const cw = toWorld(camX + VW / 2, camY + VH / 2);
+    mctx.fillStyle = "rgba(0,0,0,.7)"; mctx.fillRect(0, MM_H - 14, MM_W, 14);
+    mctx.fillStyle = "#fff"; mctx.font = "10px Verdana"; mctx.textAlign = "left"; mctx.fillText("MAP" + mapId, 6, MM_H - 3);
+    mctx.textAlign = "right"; mctx.fillText(Math.floor(cw.x) + ":" + Math.floor(cw.y), MM_W - 6, MM_H - 3); mctx.textAlign = "left"; }
   mctx.lineWidth = 1; mctx.strokeStyle = "#fff";
   mctx.strokeRect(camX / MM_FW * MM_W, camY / MM_FH * MM_H, VW / MM_FW * MM_W, VH / MM_FH * MM_H);
 }
@@ -2800,9 +3081,102 @@ function updateMmFog(now) {
 
 // ---------- Loop ----------
 let last = performance.now(), fps = 60;
+// ---------- NEW UI: resource bar, top buttons, unit info, group labels, production boost ----------
+const resbar = document.getElementById("resbar"), topbtns = document.getElementById("topbtns"), unitInfo = document.getElementById("unitinfo"), accelModal = document.getElementById("accelModal");
+let mapId = "", milCap = 1000, accelCfg = null, resbarAt = 0, unitInfoKey = null, accelBase = null, accelAt = 0;
+const fmtN = n => Math.floor(n || 0).toLocaleString("en-US");
+const pname = id => (players[id] && players[id].name) || ("P" + id);
+function sendMyName() {
+  let n = ""; try { n = localStorage.getItem("rts_name") || ""; } catch (e) {}
+  if (!n) { n = (prompt("Apna player naam likho (max 14 letters/numbers):", "") || "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 14); if (n) try { localStorage.setItem("rts_name", n); } catch (e) {} }
+  if (n) Net.send({ [CFG.P.type]: "name", text: n });
+}
+(function buildTopBtns() {
+  const mk = (txt, fn) => { const b = document.createElement("button"); b.textContent = txt; b.onclick = fn; topbtns.appendChild(b); return b; };
+  window.topSound = mk("", () => { if (window.soundBtnRef) window.soundBtnRef.onclick(); });
+  mk("Logout", () => { if (confirm("Game chhodna hai? Tumhara base hat jayega.")) location.reload(); });
+  const hb = document.getElementById("helpBtn"); hb.textContent = "Help"; topbtns.appendChild(hb);
+})();
+function updateResBar(now) {
+  if (window.topSound) window.topSound.textContent = (soundOn ? "\u2713 " : "\u2717 ") + "Sound";
+  if (now < resbarAt) return; resbarAt = now + 150;
+  const r = me.res || {};
+  const cells = [
+    [fmtN(r.concrete), "Concrete", "#e0d2a8"], [fmtN(r.steel), "Steel", "#c4ccdc"], [fmtN(r.aluminium), "Aluminium", "#9fc8ff"], [fmtN(r.fuel), "Fuel", "#ffb070"],
+    [(me.mil | 0) + "/" + (me.milCap || milCap), "Military", "#ffd36b"], [String(me.baseCount == null ? 0 : me.baseCount), "Bases", "#9ff09f"],
+    [(me.groupCount == null ? 0 : me.groupCount) + "/" + (me.groupLimit == null ? "-" : me.groupLimit), "Groups", "#d0b0ff"], [fmtN(me.titanium), "Gold", "#ffe45c"]
+  ];
+  resbar.innerHTML = cells.map(c => '<div class="c"><div class="v">' + c[0] + '</div><div class="l" style="color:' + c[2] + '">' + c[1] + '</div></div>').join("");
+}
+function showUnitInfo(k) { unitInfoKey = k; renderUnitInfo(); }
+function hideUnitInfo() { unitInfoKey = null; unitInfo.style.display = "none"; }
+function renderUnitInfo() {
+  const T = types[unitInfoKey]; if (!T) return;
+  const st = [["Firepower", Math.round((T.dmg || 0) * (T.salvo || 1) / Math.max(.05, T.cd || 1))], ["Armor", T.hp], ["W.Range", +((T.range || 0) / tile).toFixed(1)], ["Sight", +((T.vision || 0) / tile).toFixed(1)],
+    ["Military", T.mil | 0], ["Group", T.groupMax || 1], ["Speed", +((T.speed || 0) / tile).toFixed(1)], ["Reload", (T.cd || 0) >= 999 ? "-" : T.cd]];
+  const t = T.time | 0, ts = Math.floor(t / 60) + "min " + (t % 60) + "sec";
+  const cs = ["concrete", "steel", "aluminium"].filter(x => T.res && T.res[x]).map(x => {
+    const ok = (me.res && me.res[x] || 0) >= T.res[x];
+    return '<div style="color:' + (ok ? "#7dff7d" : "#ff9a9a") + '">' + RES_SHORT[x] + " " + fmtN(T.res[x]) + "</div>";
+  }).join("");
+  unitInfo.innerHTML = '<div class="st">' + st.map(a => "<div><b>" + a[1] + "</b><span>" + a[0] + "</span></div>").join("") + "</div>" +
+    '<div class="nm">' + (T.label || unitInfoKey.toUpperCase()) + '</div><div class="ds">' + (T.desc || "") + "</div>" +
+    '<div class="ft"><span></span><div class="cs"><div style="color:#ddd">' + ts + "</div>" + cs + "</div></div>";
+  unitInfo.style.display = "block";
+  const r = baseMenu.getBoundingClientRect(), w = unitInfo.offsetWidth, h = unitInfo.offsetHeight;
+  let left = r.right + 8; if (left + w > innerWidth - 6) left = r.left - w - 8;
+  unitInfo.style.left = Math.max(6, left) + "px"; unitInfo.style.top = Math.max(6, Math.min(innerHeight - h - 6, r.top)) + "px";
+}
+function drawGroupLabels() {
+  const g = new Map();
+  for (const id in units) {
+    const u = units[id], T = types[u.type]; if (!T || !T.formation || !u.groupId) continue;
+    const key = u.owner + ":" + u.groupId; let e = g.get(key);
+    if (!e) g.set(key, e = { n: 0, lead: u, lid: +id }); e.n++; if (+id < e.lid) { e.lead = u; e.lid = +id; }
+  }
+  for (const e of g.values()) {
+    if (e.n < 2) continue;
+    const u = e.lead, T = types[u.type], sx = toSX(u.rx, u.ry) - camX;
+    let sy = toSY(u.rx, u.ry) - camY; if (T.fly) sy -= (u.zr || 0) * (T.visualLift || 52);
+    if (!onScreen(sx, sy, 120)) continue;
+    const own = u.owner === myId, name = pname(u.owner), line2 = e.n + " " + (T.label || u.type).toUpperCase(), y = sy - (T.fly ? 56 : 62);
+    ctx.save(); ctx.textAlign = "center"; ctx.lineJoin = "round";
+    ctx.font = "bold 13px Verdana"; const tw = ctx.measureText(name).width;
+    if (own) { ctx.fillStyle = "rgba(40,110,200,.55)"; ctx.fillRect(sx - tw / 2 - 4, y - 12, tw + 8, 16); }
+    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.fillStyle = own ? "#7fe9ff" : colorOf(u.owner);
+    ctx.strokeText(name, sx, y); ctx.fillText(name, sx, y);
+    ctx.font = "bold 12px Verdana"; ctx.fillStyle = "#fff"; ctx.strokeText(line2, sx, y + 15); ctx.fillText(line2, sx, y + 15);
+    ctx.restore();
+  }
+}
+function openAccel(id) { accelBase = id; accelModal.style.display = "flex"; closeMenu(); renderAccel(); }
+function closeAccel() { accelBase = null; accelModal.style.display = "none"; }
+function renderAccel() {
+  const b = bases[accelBase]; if (!b) { closeAccel(); return; }
+  const costs = (accelCfg && accelCfg.costs) || {}, mult = (accelCfg && accelCfg.mult) || 3;
+  const act = (me.accel || []).find(a => a.baseId === accelBase);
+  const row = hrs => ["concrete", "steel", "aluminium", "fuel"].map(r => {
+    const c = costs[hrs] ? costs[hrs][r] : 0, free = hrs === 1 && r === "steel" && me.freeSteel, ok = free || (me.titanium || 0) >= c;
+    return '<button data-res="' + r + '" data-hrs="' + hrs + '"' + (ok ? "" : " disabled") + (free ? ' class="free"' : "") + ">" + hrs + " Hour" + (hrs > 1 ? "s " : " ") + r[0].toUpperCase() + r.slice(1) +
+      "<small" + (free ? ' style="color:#7dff7d"' : "") + ">" + (free ? "Today 1x for free" : "(Cost: " + c + " Gold)") + "</small></button>";
+  }).join("");
+  accelModal.innerHTML = '<div class="box"><div class="ttl">Temporary production acceleration for this base (Map' + mapId + " " + Math.floor(b.x / tile) + ":" + Math.floor(b.y / tile) + "):</div>" +
+    '<div class="sub">Which resource should this base produce ' + mult + "x faster for how long?</div>" +
+    (act ? '<div class="act">Active: ' + act.res + " " + mult + "x - " + Math.ceil(act.left / 60) + " min left</div>" : "") +
+    '<div class="row">' + row(1) + '</div><div class="row">' + row(15) + '</div><div class="row"><button data-res="cancel">cancel resources acceleration</button></div><div class="row"><button data-back="1">go back</button></div></div>';
+}
+accelModal.addEventListener("click", e => {
+  if (e.target === accelModal) { closeAccel(); return; }
+  const bt = e.target.closest("button"); if (!bt || bt.disabled) return;
+  if (bt.dataset.back) { closeAccel(); return; }
+  Net.send({ [CFG.P.type]: "accel", baseId: accelBase, res: bt.dataset.res, hours: Number(bt.dataset.hrs) || 0 });
+  if (bt.dataset.res === "cancel") closeAccel();
+});
+
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; fps = fps * .95 + (1 / Math.max(dt, .001)) * .05;
-  update(dt); render(); drawSelBox(); drawMinimap(now);
+  update(dt); render(); drawSelBox(); drawMinimap(now); updateResBar(now);
+  if (accelBase != null && now > accelAt) { renderAccel(); accelAt = now + 400; }
   if (now - lastChatDraw > 1000 && chatLines.length) renderChat();
   const dead = players[myId] && !players[myId].alive;
   const q = me.queue.map(x => x.type + " " + x.left + "s").join(", ") || "-";
@@ -2812,8 +3186,8 @@ function frame(now) {
   const ownedBaseCount = me.baseCount == null ? Object.values(bases).filter(b => b.owner === myId).length : me.baseCount;
   updateLoading();
   hud.innerHTML = (Net.online ? (ready ? "Server: connected" : "Loading...") : "Server: connecting... (" + CFG.wsUrl + ")") +
-    "<br>Map: " + mapLabel + " | Base: Home | build: layers-v3 | HD x" + DPR +
-    "<br>" + resStr() + " | Training: " + q +
+    "<br>Map: " + mapLabel + " | Base: Home | build: bases-v4 | HD x" + DPR +
+    "<br>Training: " + q +
     "<br>Apne units: " + Object.values(units).filter(u => u.owner === myId).length + " | Bases: " + ownedBaseCount + " | Groups: " + myGroupCount + "/" + groupLimit +
     "<br>Selected: " + selected.size + " | FPS: " + fps.toFixed(0) +
     (dead ? "<br><b style='color:#f66;font-size:18px'>BASE TOOT GAYA - page reload karo</b>" : "") + (notice && now < noticeUntil ? "<br><b>" + notice + "</b>" : "");

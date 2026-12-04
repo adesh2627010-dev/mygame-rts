@@ -1,0 +1,68 @@
+{
+  "name": "Rocket Launcher (rocket_launcher.glb)",
+  "frames": 144,
+  "stepDeg": 2.5,
+  "elevationDeg": 30,
+  "drawScale": 0.5,
+  "note": "frame 0 = nose South, clockwise, 2:1 iso. Hull aur turret (launcher rack) alag 144-frame atlas. Turret pivot = ring ka centre. Units = atlas px (drawScale se pehle).",
+  "hull": {
+    "file": "hull-144.png",
+    "columns": 12,
+    "rows": 12,
+    "cellW": 218,
+    "cellH": 143,
+    "anchor": [
+      109,
+      103
+    ]
+  },
+  "turret": {
+    "file": "turret-144.png",
+    "columns": 12,
+    "rows": 12,
+    "cellW": 100,
+    "cellH": 94,
+    "pivot": [
+      50,
+      70
+    ]
+  },
+  "mount": {
+    "turret": {
+      "fwd": -24.75,
+      "side": 0,
+      "h": 52.14
+    },
+    "muzzle": {
+      "fwd": 25.52,
+      "side": 20.9,
+      "h": 51.7
+    }
+  },
+  "shadow": {
+    "rx": 46,
+    "ry": 24,
+    "alpha": 0.28
+  },
+  "recoil": {
+    "px": 3,
+    "ms": 120
+  },
+  "gameplay": {
+    "_help": "Server restart ke baad apply. range/vision world px (1 tile=40). damage = har rocket ka. salvo = ek volley me rockets, rocketGap = rockets ke beech sec, reloadSeconds = volley ke beech.",
+    "range": 520,
+    "vision": 700,
+    "damage": 14,
+    "salvo": 6,
+    "rocketGap": 0.11,
+    "reloadSeconds": 7,
+    "shellSpeed": 560,
+    "leadTarget": true,
+    "spread": 0.035,
+    "turretTurn": 3.0,
+    "turretReturnTurn": 1.7,
+    "turretReturnDelay": 2.5,
+    "fireTolerance": 0.06,
+    "muzzleDist": 26
+  }
+}

@@ -1,0 +1,184 @@
+{
+ "name": "S-400 Triumf (TEL, 8x8)",
+ "frames": 144,
+ "stepDeg": 2.5,
+ "frameZero": "nose South, clockwise, 2:1 iso (same as apc/tank packs)",
+ "kPxPerUnit": 100.0,
+ "drawScale": 0.36,
+ "body": {
+  "file": "s400_body.png",
+  "columns": 12,
+  "rows": 12,
+  "cellW": 210,
+  "cellH": 176,
+  "anchor": [
+   105,
+   120
+  ],
+  "note": "chassis + cab, NO tyres, NO launcher"
+ },
+ "occluder": {
+  "file": "s400_occluder.png",
+  "columns": 12,
+  "rows": 12,
+  "cellW": 210,
+  "cellH": 176,
+  "note": "body parts that must be drawn again OVER the tyres"
+ },
+ "wheelAtlas": {
+  "file": "s400_wheels.png",
+  "cell": 28,
+  "spinPhases": 16,
+  "columnsNote": "cols 0-15 = left tyre spin phases, 16-31 = right tyre; rows = 144 yaw frames"
+ },
+ "launcher": {
+  "files": [
+   "s400_launcher_0.png",
+   "s400_launcher_1.png",
+   "s400_launcher_2.png",
+   "s400_launcher_3.png",
+   "s400_launcher_4.png",
+   "s400_launcher_5.png",
+   "s400_launcher_6.png"
+  ],
+  "stagesDeg": [
+   0,
+   15,
+   30,
+   45,
+   60,
+   75,
+   90
+  ],
+  "columns": 12,
+  "rows": 12,
+  "cellW": 228,
+  "cellH": 219,
+  "anchor": [
+   114,
+   159
+  ],
+  "hingeFwdUp": [
+   -83.0,
+   25.5
+  ],
+  "noseFromHinge": [
+   86.8,
+   13.2
+  ],
+  "note": "launcher (4 canisters) rotates 0..90 deg about the rear hinge, one atlas per stage"
+ },
+ "wheels": [
+  {
+   "fwd": -60.4,
+   "right": 15.4,
+   "up": 9.8,
+   "steer": false,
+   "side": "R"
+  },
+  {
+   "fwd": -28.6,
+   "right": 15.4,
+   "up": 9.8,
+   "steer": false,
+   "side": "R"
+  },
+  {
+   "fwd": 23.8,
+   "right": 15.4,
+   "up": 9.8,
+   "steer": true,
+   "side": "R"
+  },
+  {
+   "fwd": 51.8,
+   "right": 15.4,
+   "up": 9.8,
+   "steer": true,
+   "side": "R"
+  },
+  {
+   "fwd": -60.4,
+   "right": -15.4,
+   "up": 9.8,
+   "steer": false,
+   "side": "L"
+  },
+  {
+   "fwd": -28.6,
+   "right": -15.4,
+   "up": 9.8,
+   "steer": false,
+   "side": "L"
+  },
+  {
+   "fwd": 23.8,
+   "right": -15.4,
+   "up": 9.8,
+   "steer": true,
+   "side": "L"
+  },
+  {
+   "fwd": 51.8,
+   "right": -15.4,
+   "up": 9.8,
+   "steer": true,
+   "side": "L"
+  }
+ ],
+ "wheelRadiusPx": 10.1,
+ "suspension": {
+  "travelPx": 3
+ },
+ "shadow": {
+  "alpha": 0.3,
+  "length": 72,
+  "width": 22
+ },
+ "roofMark": [
+  0,
+  -62
+ ],
+ "physics": {
+  "gravity": 300,
+  "mu": 1.0,
+  "loadFront": 0.5,
+  "cgHeight": 14,
+  "enginePeakAccel": 105,
+  "enginePower": 11500,
+  "reverseSpeed": 50,
+  "brakeAccel": 210,
+  "maxSteer": 0.52,
+  "steerRate": 1.5,
+  "maxYawRate": 0.95,
+  "kturnSpeed": 40,
+  "springHz": 1.4,
+  "springDamp": 0.38,
+  "substeps": 5
+ },
+ "gameplay": {
+  "hp": 220,
+  "cost": 260,
+  "buildSeconds": 14,
+  "speed": 140,
+  "vision": 1300,
+  "mass": 6,
+  "radius": 22,
+  "range": 900,
+  "reloadSeconds": 7,
+  "salvo": 2,
+  "salvoGap": 0.7,
+  "raiseSeconds": 1.6,
+  "lowerSeconds": 1.4,
+  "lowerDelay": 2.5,
+  "missileDamageMul": 2.2,
+  "missileSpeedStart": 260,
+  "missileSpeedMax": 900,
+  "missileAccel": 600,
+  "missileTurnRate": 4.2,
+  "missileLife": 4.5,
+  "launchHeight": 40,
+  "muzzleFwd": -34.5,
+  "waypointRadius": 50
+ }
+}
